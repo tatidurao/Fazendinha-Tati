@@ -1,0 +1,4077 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Township Farm Tycoon 2.5D — v3.0 Império</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #275e22;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ================= HUD SUPERIOR ================= */
+    #hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      pointer-events: none;
+      z-index: 10;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hud-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(180deg, #2b7de9 0%, #174ea6 100%);
+      border: 2.5px solid #ffffff;
+      border-radius: 16px;
+      padding: 4px 11px;
+      box-shadow: 0 4px 0 #0d2f6b, 0 6px 14px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffd52e;
+      text-shadow: 0 2px 0 #8a4b00, -1px -1px 0 #8a4b00, 1px -1px 0 #8a4b00, -1px 1px 0 #8a4b00, 1px 1px 0 #8a4b00;
+      letter-spacing: 0.4px;
+    }
+
+    .phase-pill {
+      background: linear-gradient(180deg, #ff7e36 0%, #ea580c 100%);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 0 #9a3412;
+      white-space: nowrap;
+    }
+
+    .stats-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+
+    .stat-pill {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(6px);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 4px 11px 4px 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+      transition: transform 0.14s ease;
+    }
+
+    .stat-pill.bump { transform: scale(1.09); }
+
+    .money-icon {
+      width: 23px;
+      height: 17px;
+      background: linear-gradient(180deg, #7be843 0%, #3aa619 100%);
+      border: 1.5px solid #ffffff;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 2px 0 #1f6609;
+    }
+
+    .bag-icon {
+      width: 22px;
+      height: 22px;
+      background: linear-gradient(180deg, #ffca3a 0%, #e08e00 100%);
+      border: 1.5px solid #ffffff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      box-shadow: 0 2px 0 #8f5600;
+    }
+
+    .bag-breakdown {
+      font-size: 11px;
+      color: #cbd5e1;
+      font-weight: 600;
+      display: none;
+    }
+    .bag-breakdown.visible { display: inline; }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      pointer-events: auto;
+    }
+
+    .btn-icon {
+      position: relative;
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-icon:hover { background: rgba(45, 58, 78, 0.95); transform: translateY(-1px); }
+    .btn-icon:active { transform: scale(0.9); }
+
+    .btn-icon.upgrade-btn {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      border-color: #ffffff;
+      box-shadow: 0 3px 0 #065f46, 0 5px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-icon.danger { border-color: #fca5a5; color: #fecaca; }
+
+    .notif-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      border: 2px solid #fff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      animation: pulseBadge 1.4s infinite;
+    }
+
+    .notif-badge.show { display: flex; }
+
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+
+    /* Barra de Objetivo */
+    .objective-bar-wrap {
+      align-self: center;
+      width: 100%;
+      max-width: 450px;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 5px 11px;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+      pointer-events: auto;
+    }
+
+    .objective-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #e8f4ff;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .objective-title {
+      color: #7ee8ff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .objective-meta {
+      color: #fde047;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: rgba(0, 0, 0, 0.52);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #06b6d4 0%, #38bdf8 48%, #4ade80 100%);
+      border-radius: 99px;
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Banner de Transição de Fase */
+    #phaseBanner {
+      position: fixed;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.7);
+      background: linear-gradient(180deg, #ffe359 0%, #f59e0b 100%);
+      border: 4px solid #ffffff;
+      border-radius: 22px;
+      padding: 16px 26px;
+      text-align: center;
+      box-shadow: 0 9px 0 #b45309, 0 20px 40px rgba(0, 0, 0, 0.5);
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      max-width: 90vw;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #phaseBanner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    #phaseBanner h2 { font-size: 22px; color: #ffffff; text-shadow: 0 3px 0 #92400e; margin-bottom: 4px; }
+    #phaseBanner p { font-size: 13.5px; color: #451a03; font-weight: 700; }
+
+    /* Toast Discreto */
+    #toast {
+      position: fixed;
+      bottom: 52px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 35;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    #controlsHint {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.74);
+      color: #f8fafc;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      pointer-events: none;
+      z-index: 10;
+      white-space: nowrap;
+      transition: opacity 0.6s ease;
+    }
+
+    /* ================= MODAL DE GESTÃO / UPGRADES ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.68);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 14px;
+      pointer-events: auto;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .upgrade-panel {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 84vh;
+      display: flex;
+      flex-direction: column;
+      border: 3px solid #38bdf8;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      background: linear-gradient(180deg, #1e3a8a 0%, #172554 100%);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .panel-header h3 {
+      font-size: 18px;
+      color: #fde047;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-money-tag {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1.5px solid #4ade80;
+      color: #86efac;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .btn-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: #ef4444;
+      color: #fff;
+      font-weight: 900;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .panel-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 12px 6px;
+      background: #0f172a;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 8px 6px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      background: #1e293b;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      border-color: #7dd3fc;
+      color: #ffffff;
+    }
+
+    .panel-list {
+      padding: 8px 12px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      touch-action: pan-y;
+    }
+
+    .upgrade-card {
+      background: #1e293b;
+      border: 1.5px solid rgba(148, 163, 184, 0.24);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .upgrade-card.locked { opacity: 0.58; }
+
+    .card-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1.5px solid rgba(56, 189, 248, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+
+    .card-info { min-width: 0; }
+    .card-title { font-size: 14px; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .card-lvl { font-size: 11px; background: #334155; color: #7dd3fc; padding: 1px 6px; border-radius: 6px; }
+    .card-desc { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+
+    .btn-buy {
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.1s;
+    }
+
+    .btn-buy.can-buy {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #052e16;
+      box-shadow: 0 3px 0 #14532d;
+    }
+    .btn-buy.can-buy:active { transform: scale(0.94); }
+
+    .btn-buy.cant-buy {
+      background: #334155;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .btn-buy.maxed {
+      background: #0f766e;
+      color: #ccfbf1;
+      cursor: default;
+    }
+
+    /* Modal Reset */
+    .modal-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 22px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      border: 4px solid #3b82f6;
+    }
+    .modal-card h3 { font-size: 20px; color: #1e293b; margin-bottom: 8px; }
+    .modal-card p { font-size: 14px; color: #475569; margin-bottom: 18px; }
+    .modal-actions { display: flex; gap: 10px; }
+    .btn-modal { flex: 1; padding: 10px 14px; border-radius: 14px; border: none; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; color: #fff; }
+    .btn-cancel { background: #64748b; box-shadow: 0 4px 0 #475569; }
+    .btn-confirm { background: #ef4444; box-shadow: 0 4px 0 #b91c1c; }
+
+    @media (max-width: 540px) {
+      .brand-title { font-size: 13.5px; }
+      .stat-pill { font-size: 12.5px; padding: 4px 8px 4px 5px; }
+      .btn-icon { width: 32px; height: 32px; font-size: 14px; }
+      .objective-header { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- HUD Principal -->
+  <div id="hud">
+    <div class="hud-top-row">
+      <div class="brand-badge">
+        <span class="brand-title">TOWNSHIP</span>
+        <span class="phase-pill" id="phaseBadge">FASE 1</span>
+      </div>
+
+      <div class="stats-group">
+        <div class="stat-pill" id="bagPill" title="Mochila mista (Milho, Ovos, Leite, Bolos, Queijos)">
+          <div class="bag-icon">🎒</div>
+          <span id="bagText">0/14</span>
+          <span class="bag-breakdown" id="bagBreakdown"></span>
+        </div>
+
+        <div class="stat-pill" id="moneyPill" title="Dinheiro disponível">
+          <div class="money-icon">$</div>
+          <span id="moneyText">0</span>
+        </div>
+
+        <div class="controls-row">
+          <button class="btn-icon upgrade-btn" id="openUpgradesBtn" title="Painel de Gestão e Upgrades">
+            ⬆️
+            <span class="notif-badge" id="upgradeBadge">0</span>
+          </button>
+          <button class="btn-icon" id="zoomBtn" title="Alternar Zoom da Câmera">🔍</button>
+          <button class="btn-icon danger" id="discardBtn" title="Esvaziar Mochila">🗑️</button>
+          <button class="btn-icon" id="soundToggleBtn" title="Ativar/Desativar Som">🔊</button>
+          <button class="btn-icon" id="resetBtn" title="Reiniciar Fazenda">↻</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="objective-bar-wrap">
+      <div class="objective-header">
+        <span class="objective-title" id="objectiveLabel">🌽 Colha milho e alimente o galinheiro</span>
+        <span class="objective-meta" id="objectiveProgressText">$0 / $80</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="objectiveFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Banner de Nova Fase -->
+  <div id="phaseBanner">
+    <h2 id="bannerTitle">FASE 2 DESBLOQUEADA!</h2>
+    <p id="bannerSub">Novas melhorias disponíveis no painel de Gestão!</p>
+  </div>
+
+  <!-- Toast Discreto -->
+  <div id="toast">Progresso salvo</div>
+
+  <!-- Dica de Controles -->
+  <div id="controlsHint">🕹️ Arraste na tela ou use WASD/Setas • Use ⬆️ para Gestão e Upgrades</div>
+
+  <!-- Modal de Gestão / Upgrades -->
+  <div class="modal-backdrop" id="upgradesModal">
+    <div class="upgrade-panel">
+      <div class="panel-header">
+        <h3>📋 Gestão da Fazenda</h3>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="panel-money-tag" id="panelMoneyText">$0</span>
+          <button class="btn-close" id="closeUpgradesBtn">✕</button>
+        </div>
+      </div>
+      <div class="panel-tabs">
+        <button class="tab-btn active" data-tab="player">👩‍🌾 Jogador</button>
+        <button class="tab-btn" data-tab="workers">🤖 Equipe IA</button>
+        <button class="tab-btn" data-tab="stations">🏗️ Estações</button>
+      </div>
+      <div class="panel-list" id="upgradesList"></div>
+    </div>
+  </div>
+
+  <!-- Modal de Reinício -->
+  <div class="modal-backdrop" id="resetModal">
+    <div class="modal-card">
+      <h3>Reiniciar Fazenda?</h3>
+      <p>Todo o progresso salvo da v3.0 será apagado e você recomeçará da Fase 1.</p>
+      <div class="modal-actions">
+        <button class="btn-modal btn-cancel" id="cancelResetBtn">Cancelar</button>
+        <button class="btn-modal btn-confirm" id="confirmResetBtn">Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <script>
+    /**
+     * ============================================================================
+     * TOWNSHIP FARM TYCOON 2.5D — v3.0 IMPÉRIO (ARQUITETURA DE ENGENHARIA)
+     * ============================================================================
+     * 1. NavGrid + A* 8-direcional sem corte de quinas + Watchdog anti-travamento.
+     * 2. Pads fora das rotas + confirmação radial de 0.45s + Painel de Gestão ⬆️.
+     * 3. Lifetime rigoroso em Partículas (<=100), Textos (<=40) e FlyingItems (<=60)
+     *    + Visual Cap Inteligente (<=32 itens 3D + badge numérico real).
+     * 4. Caminhões 2.5D com 4 rodas 3D pretas e calotas giratórias, faróis e fumaça,
+     *    além de Trator Colheitadeira 2.5D autônomo na Fase 18.
+     * 5. 20+ Fases contínuas: Milho -> Ovos -> Caminhão Azul -> Galinheiro 2 ->
+     *    Padaria (Bolos) -> Clientes VIP -> Curral de Vacas (Leite) -> Queijaria
+     *    -> Empório 2 -> Caminhão Baú Gigante -> Trator & Silo -> Modo Império 20+.
+     */
+
+    // ============================================================================
+    // 1. UTILITÁRIOS MATEMÁTICOS E ISOMÉTRICOS
+    // ============================================================================
+    class IsoMath {
+      static TILE_W = 60;
+      static TILE_H = 31;
+
+      static worldToScreen(wx, wy) {
+        return {
+          x: (wx - wy) * (IsoMath.TILE_W * 0.5),
+          y: (wx + wy) * (IsoMath.TILE_H * 0.5)
+        };
+      }
+
+      static dist(x1, y1, x2, y2) { return Math.hypot(x2 - x1, y2 - y1); }
+      static lerp(a, b, t) { return a + (b - a) * t; }
+      static clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
+
+      static formatMoney(val) {
+        if (val >= 1e9) return (val / 1e9).toFixed(1).replace('.0', '') + 'B';
+        if (val >= 1e6) return (val / 1e6).toFixed(1).replace('.0', '') + 'M';
+        if (val >= 1e4) return (val / 1e3).toFixed(1).replace('.0', '') + 'K';
+        return Math.floor(val).toString();
+      }
+    }
+
+    // ============================================================================
+    // 2. SISTEMA DE ÁUDIO SINTETIZADO (WEB AUDIO API)
+    // ============================================================================
+    class SoundFX {
+      constructor() { this.ctx = null; this.muted = false; }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+
+      toggleMute() { this.muted = !this.muted; return this.muted; }
+
+      playTone(freq, type = 'sine', duration = 0.09, vol = 0.09, slideTo = null) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      }
+
+      playHarvest() { this.playTone(470, 'triangle', 0.07, 0.08, 760); }
+      playPop() { this.playTone(620, 'sine', 0.06, 0.08, 920); }
+      playDrop() { this.playTone(400, 'sine', 0.07, 0.08, 250); }
+      playCraft() {
+        this.playTone(587.33, 'triangle', 0.08, 0.09);
+        setTimeout(() => this.playTone(880, 'sine', 0.11, 0.1), 60);
+      }
+      playCash() {
+        this.playTone(820, 'sine', 0.07, 0.1, 1140);
+        setTimeout(() => this.playTone(1140, 'sine', 0.12, 0.1, 1480), 55);
+      }
+      playUpgrade() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => setTimeout(() => this.playTone(n, 'triangle', 0.13, 0.11), i * 65));
+      }
+      playLevelUp() {
+        [440, 554.37, 659.25, 880, 1108.73, 1318.5].forEach((n, i) => setTimeout(() => this.playTone(n, 'sine', 0.18, 0.12), i * 75));
+      }
+    }
+
+    // ============================================================================
+    // 3. NAVGRID + PATHFINDING A* 8-DIRECIONAL (ZERO CORTE DE QUINA)
+    // ============================================================================
+    class NavGrid {
+      constructor(minX, maxX, minY, maxY) {
+        this.minX = minX;
+        this.maxX = maxX;
+        this.minY = minY;
+        this.maxY = maxY;
+        this.cols = maxX - minX + 1;
+        this.rows = maxY - minY + 1;
+        this.blocked = new Uint8Array(this.cols * this.rows);
+        this.version = 0;
+      }
+
+      toGrid(wx, wy) {
+        return {
+          gx: IsoMath.clamp(Math.floor(wx) - this.minX, 0, this.cols - 1),
+          gy: IsoMath.clamp(Math.floor(wy) - this.minY, 0, this.rows - 1)
+        };
+      }
+
+      toWorld(gx, gy) {
+        return { wx: gx + this.minX + 0.5, wy: gy + this.minY + 0.5 };
+      }
+
+      idx(gx, gy) { return gy * this.cols + gx; }
+
+      isWalkable(gx, gy) {
+        if (gx < 0 || gy < 0 || gx >= this.cols || gy >= this.rows) return false;
+        return this.blocked[this.idx(gx, gy)] === 0;
+      }
+
+      /**
+       * Registra todos os retângulos sólidos de prédios e limites do terreno no grid.
+       */
+      rebuild(solidRects, farmBounds) {
+        this.blocked.fill(0);
+        for (let gy = 0; gy < this.rows; gy++) {
+          for (let gx = 0; gx < this.cols; gx++) {
+            const wx = gx + this.minX + 0.5;
+            const wy = gy + this.minY + 0.5;
+            if (
+              wx < farmBounds.minX + 0.35 || wx > farmBounds.maxX - 0.35 ||
+              wy < farmBounds.minY + 0.35 || wy > farmBounds.maxY - 0.35
+            ) {
+              this.blocked[this.idx(gx, gy)] = 1;
+              continue;
+            }
+            for (const r of solidRects) {
+              // Margem leve (0.18) para o ajudante não raspar na parede
+              if (wx >= r.x1 - 0.18 && wx <= r.x2 + 0.18 && wy >= r.y1 - 0.18 && wy <= r.y2 + 0.18) {
+                this.blocked[this.idx(gx, gy)] = 1;
+                break;
+              }
+            }
+          }
+        }
+        this.version++;
+      }
+
+      findNearestWalkable(gx, gy) {
+        if (this.isWalkable(gx, gy)) return { gx, gy };
+        for (let rad = 1; rad <= 6; rad++) {
+          for (let dy = -rad; dy <= rad; dy++) {
+            for (let dx = -rad; dx <= rad; dx++) {
+              if (Math.abs(dx) !== rad && Math.abs(dy) !== rad) continue;
+              if (this.isWalkable(gx + dx, gy + dy)) return { gx: gx + dx, gy: gy + dy };
+            }
+          }
+        }
+        return { gx, gy };
+      }
+
+      /**
+       * Algoritmo A* 8-direcional sem cortar quinas de obstáculos.
+       */
+      findPath(startWx, startWy, goalWx, goalWy) {
+        const sRaw = this.toGrid(startWx, startWy);
+        const gRaw = this.toGrid(goalWx, goalWy);
+        const start = this.findNearestWalkable(sRaw.gx, sRaw.gy);
+        const goal = this.findNearestWalkable(gRaw.gx, gRaw.gy);
+
+        if (start.gx === goal.gx && start.gy === goal.gy) {
+          return [{ wx: goalWx, wy: goalWy }];
+        }
+
+        const total = this.cols * this.rows;
+        const gScore = new Float32Array(total).fill(1e9);
+        const fScore = new Float32Array(total).fill(1e9);
+        const cameFrom = new Int32Array(total).fill(-1);
+        const closed = new Uint8Array(total);
+        const inOpen = new Uint8Array(total);
+
+        const startIdx = this.idx(start.gx, start.gy);
+        const goalIdx = this.idx(goal.gx, goal.gy);
+
+        gScore[startIdx] = 0;
+        fScore[startIdx] = Math.hypot(goal.gx - start.gx, goal.gy - start.gy);
+
+        const open = [startIdx];
+        inOpen[startIdx] = 1;
+
+        const dirs = [
+          [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+          [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]
+        ];
+
+        let iterations = 0;
+        const maxIter = 450;
+
+        while (open.length > 0 && iterations++ < maxIter) {
+          // Escolhe nó com menor fScore
+          let bestPos = 0;
+          let curr = open[0];
+          let bestF = fScore[curr];
+          for (let i = 1; i < open.length; i++) {
+            const c = open[i];
+            if (fScore[c] < bestF) { bestF = fScore[c]; curr = c; bestPos = i; }
+          }
+
+          if (curr === goalIdx) {
+            const path = [];
+            let trace = curr;
+            while (trace !== -1 && trace !== startIdx) {
+              const tx = trace % this.cols;
+              const ty = Math.floor(trace / this.cols);
+              path.push(this.toWorld(tx, ty));
+              trace = cameFrom[trace];
+            }
+            path.reverse();
+            // Substitui o último ponto pela coordenada exata se for caminhável
+            if (path.length > 0 && this.isWalkable(gRaw.gx, gRaw.gy)) {
+              path[path.length - 1] = { wx: goalWx, wy: goalWy };
+            }
+            return path;
+          }
+
+          open.splice(bestPos, 1);
+          inOpen[curr] = 0;
+          closed[curr] = 1;
+
+          const cx = curr % this.cols;
+          const cy = Math.floor(curr / this.cols);
+
+          for (const [dx, dy, cost] of dirs) {
+            const nx = cx + dx;
+            const ny = cy + dy;
+            if (!this.isWalkable(nx, ny)) continue;
+
+            // Impede corte de quina em diagonais
+            if (dx !== 0 && dy !== 0) {
+              if (!this.isWalkable(cx + dx, cy) || !this.isWalkable(cx, cy + dy)) continue;
+            }
+
+            const nIdx = this.idx(nx, ny);
+            if (closed[nIdx]) continue;
+
+            const tentativeG = gScore[curr] + cost;
+            if (tentativeG < gScore[nIdx]) {
+              cameFrom[nIdx] = curr;
+              gScore[nIdx] = tentativeG;
+              fScore[nIdx] = tentativeG + Math.hypot(goal.gx - nx, goal.gy - ny);
+              if (!inOpen[nIdx]) {
+                open.push(nIdx);
+                inOpen[nIdx] = 1;
+              }
+            }
+          }
+        }
+
+        // Fallback seguro caso destino esteja cercado
+        return [this.toWorld(goal.gx, goal.gy)];
+      }
+    }
+
+    // ============================================================================
+    // 4. EFEITOS COM LIFETIME RIGOROSO (PARTÍCULAS, TEXTOS, ITENS VOANDO)
+    // ============================================================================
+    class Particle {
+      constructor(wx, wy, wz, color, size = 4.5, vx = 0, vy = 0, vz = 2.5, life = 0.55, isSquare = false) {
+        this.wx = wx; this.wy = wy; this.wz = wz;
+        this.color = color; this.size = size;
+        this.vx = vx; this.vy = vy; this.vz = vz;
+        this.life = life; this.maxLife = life;
+        this.isSquare = isSquare;
+        this.rot = Math.random() * Math.PI * 2;
+      }
+
+      update(dt) {
+        this.wx += this.vx * dt;
+        this.wy += this.vy * dt;
+        this.wz += this.vz * dt;
+        this.vz -= 8.8 * dt;
+        this.rot += dt * 7;
+        if (this.wz < 0) { this.wz = 0; this.vz *= -0.3; }
+        this.life -= dt;
+      }
+
+      draw(ctx) {
+        const pos = IsoMath.worldToScreen(this.wx, this.wy);
+        const alpha = Math.max(0, this.life / this.maxLife);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(pos.x, pos.y - this.wz * 18);
+        ctx.fillStyle = this.color;
+        if (this.isSquare) {
+          ctx.rotate(this.rot);
+          ctx.fillRect(-this.size * 0.5, -this.size * 0.5, this.size, this.size * 0.7);
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    class FloatingText {
+      constructor(wx, wy, wz, text, color = '#ffffff', scale = 1) {
+        this.wx = wx; this.wy = wy; this.wz = wz;
+        this.text = text; this.color = color; this.scale = scale;
+        this.life = 0.9; this.maxLife = 0.9;
+      }
+
+      update(dt) { this.wz += 1.65 * dt; this.life -= dt; }
+
+      draw(ctx) {
+        const pos = IsoMath.worldToScreen(this.wx, this.wy);
+        const alpha = Math.min(1, (this.life / this.maxLife) * 1.6);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = `800 ${Math.round(15 * this.scale)}px Fredoka, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3.8;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.8)';
+        ctx.strokeText(this.text, pos.x, pos.y - this.wz * 18);
+        ctx.fillStyle = this.color;
+        ctx.fillText(this.text, pos.x, pos.y - this.wz * 18);
+        ctx.restore();
+      }
+    }
+
+    /**
+     * Item que voa em arco parabólico 2.5D entre personagem e estação (lifetime 0.35s)
+     */
+    class FlyingItem {
+      constructor(fromX, fromY, toX, toY, type) {
+        this.fromX = fromX; this.fromY = fromY;
+        this.toX = toX; this.toY = toY;
+        this.type = type;
+        this.life = 0.35;
+        this.maxLife = 0.35;
+      }
+
+      update(dt) { this.life -= dt; }
+
+      draw(ctx) {
+        const t = 1 - Math.max(0, this.life / this.maxLife);
+        const wx = IsoMath.lerp(this.fromX, this.toX, t);
+        const wy = IsoMath.lerp(this.fromY, this.toY, t);
+        const arcH = Math.sin(t * Math.PI) * 34;
+        const p = IsoMath.worldToScreen(wx, wy);
+        IsoRenderer.drawItemIcon(ctx, p.x, p.y - 16 - arcH, this.type, 1.0);
+      }
+    }
+
+    // ============================================================================
+    // 5. RENDERIZADOR ISOMÉTRICO 2.5D (COM RODAS 3D E ITENS RICOS)
+    // ============================================================================
+    class IsoRenderer {
+      static drawIsoTile(ctx, wx, wy, w, h, fill, stroke = null, lineWidth = 2) {
+        const p1 = IsoMath.worldToScreen(wx, wy);
+        const p2 = IsoMath.worldToScreen(wx + w, wy);
+        const p3 = IsoMath.worldToScreen(wx + w, wy + h);
+        const p4 = IsoMath.worldToScreen(wx, wy + h);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+      }
+
+      static drawIsoBox(ctx, wx, wy, w, d, heightPx, topColor, leftColor, rightColor, strokeColor = null, zOffsetPx = 0) {
+        const p00 = IsoMath.worldToScreen(wx, wy);
+        const p10 = IsoMath.worldToScreen(wx + w, wy);
+        const p11 = IsoMath.worldToScreen(wx + w, wy + d);
+        const p01 = IsoMath.worldToScreen(wx, wy + d);
+        const z = zOffsetPx;
+
+        // Face Esquerda (wy + d)
+        ctx.beginPath();
+        ctx.moveTo(p01.x, p01.y - z);
+        ctx.lineTo(p11.x, p11.y - z);
+        ctx.lineTo(p11.x, p11.y - z - heightPx);
+        ctx.lineTo(p01.x, p01.y - z - heightPx);
+        ctx.closePath();
+        ctx.fillStyle = leftColor; ctx.fill();
+        if (strokeColor) { ctx.strokeStyle = strokeColor; ctx.lineWidth = 1.3; ctx.stroke(); }
+
+        // Face Direita (wx + w)
+        ctx.beginPath();
+        ctx.moveTo(p10.x, p10.y - z);
+        ctx.lineTo(p11.x, p11.y - z);
+        ctx.lineTo(p11.x, p11.y - z - heightPx);
+        ctx.lineTo(p10.x, p10.y - z - heightPx);
+        ctx.closePath();
+        ctx.fillStyle = rightColor; ctx.fill();
+        if (strokeColor) { ctx.strokeStyle = strokeColor; ctx.lineWidth = 1.3; ctx.stroke(); }
+
+        // Topo
+        ctx.beginPath();
+        ctx.moveTo(p00.x, p00.y - z - heightPx);
+        ctx.lineTo(p10.x, p10.y - z - heightPx);
+        ctx.lineTo(p11.x, p11.y - z - heightPx);
+        ctx.lineTo(p01.x, p01.y - z - heightPx);
+        ctx.closePath();
+        ctx.fillStyle = topColor; ctx.fill();
+        if (strokeColor) { ctx.strokeStyle = strokeColor; ctx.lineWidth = 1.3; ctx.stroke(); }
+      }
+
+      /**
+       * Desenha uma Roda 3D isométrica preta com pneu, calota metálica e raios giratórios!
+       */
+      static drawWheel3D(ctx, wx, wy, radiusPx, rotAngle) {
+        const p = IsoMath.worldToScreen(wx, wy);
+        ctx.save();
+        ctx.translate(p.x, p.y - radiusPx * 0.72);
+        // Inclina levemente para acompanhar a perspectiva isométrica da lateral da estrada
+        ctx.transform(1, 0.36, 0, 1, 0, 0);
+
+        // Banda de rodagem 3D (espessura do pneu)
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.ellipse(-3, 1.5, radiusPx * 0.75, radiusPx, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Face externa do pneu
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#020617';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, radiusPx * 0.72, radiusPx, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Calota prateada
+        ctx.fillStyle = '#cbd5e1';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, radiusPx * 0.38, radiusPx * 0.52, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Raios giratórios para mostrar claramente o giro da roda
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.6;
+        for (let i = 0; i < 2; i++) {
+          const a = rotAngle + i * (Math.PI * 0.5);
+          const rx = Math.cos(a) * radiusPx * 0.34;
+          const ry = Math.sin(a) * radiusPx * 0.46;
+          ctx.beginPath();
+          ctx.moveTo(-rx, -ry);
+          ctx.lineTo(rx, ry);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      static drawDashedZone(ctx, wx, wy, w, h, color, time, label = null) {
+        const p1 = IsoMath.worldToScreen(wx - w * 0.5, wy - h * 0.5);
+        const p2 = IsoMath.worldToScreen(wx + w * 0.5, wy - h * 0.5);
+        const p3 = IsoMath.worldToScreen(wx + w * 0.5, wy + h * 0.5);
+        const p4 = IsoMath.worldToScreen(wx - w * 0.5, wy + h * 0.5);
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.setLineDash([10, 8]);
+        ctx.lineDashOffset = -time * 24;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 7;
+        ctx.stroke();
+
+        if (label) {
+          const c = IsoMath.worldToScreen(wx, wy);
+          ctx.setLineDash([]);
+          ctx.shadowBlur = 0;
+          ctx.font = '800 11px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 3.2;
+          ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+          ctx.strokeText(label, c.x, c.y + 4);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(label, c.x, c.y + 4);
+        }
+        ctx.restore();
+      }
+
+      static drawItemIcon(ctx, sx, sy, type, scale = 1) {
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.scale(scale, scale);
+
+        if (type === 'corn') {
+          ctx.fillStyle = '#2e9e36';
+          ctx.beginPath();
+          ctx.ellipse(0, 2, 8.5, 4.8, -0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffd426';
+          ctx.strokeStyle = '#b45309';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 7.8, 4.2, -0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (type === 'egg') {
+          ctx.fillStyle = 'rgba(0,0,0,0.15)';
+          ctx.beginPath();
+          ctx.ellipse(0, 3, 5.2, 2.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fffdf7';
+          ctx.strokeStyle = '#cbbba0';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 5.2, 6.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.ellipse(-1.6, -2, 1.3, 2.2, -0.3, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (type === 'milk') {
+          // Latão / Garrafa de Leite Fresco
+          ctx.fillStyle = '#e2e8f0';
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.roundRect(-5.5, -5, 11, 11, 3);
+          ctx.fill();
+          ctx.stroke();
+          // Faixa azul do leite
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(-5, -1, 10, 4);
+          // Tampa
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(-3.8, -8, 7.6, 3.2);
+          ctx.strokeRect(-3.8, -8, 7.6, 3.2);
+        } else if (type === 'cake') {
+          ctx.fillStyle = '#f59e0b';
+          ctx.strokeStyle = '#92400e';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.roundRect(-8, -3, 16, 8.5, 3);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#fff7ed';
+          ctx.beginPath();
+          ctx.ellipse(0, -3, 8.4, 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(0, -6, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (type === 'cheese') {
+          // Fatia de Queijo Gourmet Dourado com furinhos
+          ctx.fillStyle = '#facc15';
+          ctx.strokeStyle = '#a16207';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(-8, 4);
+          ctx.lineTo(8, 4);
+          ctx.lineTo(8, -2);
+          ctx.lineTo(-2, -7);
+          ctx.lineTo(-8, -1);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ca8a04';
+          ctx.beginPath();
+          ctx.arc(-2, 1, 1.8, 0, Math.PI * 2);
+          ctx.arc(3.5, 0.5, 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (type === 'carton') {
+          ctx.fillStyle = '#d4a359';
+          ctx.strokeStyle = '#8c6223';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.roundRect(-9.5, -5.5, 19, 11, 3);
+          ctx.fill();
+          ctx.stroke();
+          [[-4, -2], [4, -2], [-4, 2], [4, 2]].forEach(([ox, oy]) => {
+            ctx.fillStyle = '#fffdf5';
+            ctx.beginPath();
+            ctx.arc(ox, oy, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else if (type === 'cash') {
+          ctx.fillStyle = '#2d8a22';
+          ctx.fillRect(-9, -3, 18, 9);
+          ctx.fillStyle = '#5ce63c';
+          ctx.strokeStyle = '#1b5e13';
+          ctx.lineWidth = 1.2;
+          ctx.fillRect(-9, -6, 18, 9);
+          ctx.strokeRect(-9, -6, 18, 9);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-2.3, -6, 4.6, 9);
+        }
+        ctx.restore();
+      }
+    }
+
+    // ============================================================================
+    // 6. ESTAÇÕES DE PRODUÇÃO, PECUÁRIA, COMÉRCIO E TRATOR
+    // ============================================================================
+    class CornStalk {
+      constructor(wx, wy) {
+        this.wx = wx; this.wy = wy;
+        this.growth = 1.0;
+        this.regrowSpeed = 0.28;
+        this.swayOffset = Math.random() * Math.PI * 2;
+      }
+      get isRipe() { return this.growth >= 1.0; }
+      update(dt) { if (this.growth < 1.0) this.growth = Math.min(1.0, this.growth + this.regrowSpeed * dt); }
+      harvest() { if (!this.isRipe) return false; this.growth = 0.05; return true; }
+
+      draw(ctx, time) {
+        const pos = IsoMath.worldToScreen(this.wx, this.wy);
+        const sway = Math.sin(time * 2.4 + this.swayOffset) * 2 * this.growth;
+        const h = 10 + this.growth * 33;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(40, 22, 8, 0.24)';
+        ctx.beginPath();
+        ctx.ellipse(pos.x, pos.y + 2, 8 * this.growth + 3, 4 * this.growth + 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#257d2b';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+        ctx.quadraticCurveTo(pos.x + sway * 0.5, pos.y - h * 0.5, pos.x + sway, pos.y - h);
+        ctx.stroke();
+
+        if (this.growth > 0.35) {
+          ctx.fillStyle = '#38b03f';
+          const lvls = this.growth > 0.7 ? [0.35, 0.65] : [0.4];
+          lvls.forEach((lvl, i) => {
+            const ly = pos.y - h * lvl;
+            const lx = pos.x + sway * lvl;
+            const dir = i % 2 === 0 ? 1 : -1;
+            ctx.beginPath();
+            ctx.ellipse(lx + 8 * dir, ly, 9, 3.5, 0.35 * dir, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(lx - 7 * dir, ly - 3, 8, 3.2, -0.45 * dir, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        if (this.isRipe) {
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.ellipse(pos.x + sway, pos.y - h - 4, 3.6, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffd60a';
+          ctx.strokeStyle = '#b45309';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.ellipse(pos.x + sway + 5.2, pos.y - h * 0.55, 4, 6.8, 0.38, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.beginPath();
+          ctx.ellipse(pos.x + sway - 5.2, pos.y - h * 0.4, 4, 6.8, -0.38, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    /**
+     * Plantação de Milho (Zona Oeste): expande estritamente para -X e -Y
+     */
+    class CornField {
+      constructor(anchorX, anchorY) {
+        this.anchorX = anchorX;
+        this.anchorY = anchorY;
+        this.cols = 4;
+        this.rows = 5;
+        this.spacing = 1.1;
+        this.level = 1;
+        this.stalks = [];
+      }
+
+      getBounds() {
+        const w = this.cols * this.spacing + 0.35;
+        const h = this.rows * this.spacing + 0.35;
+        return { x1: this.anchorX - w, y1: this.anchorY - h, x2: this.anchorX, y2: this.anchorY, w, h };
+      }
+
+      rebuildStalks() {
+        const oldMap = new Map();
+        this.stalks.forEach(s => oldMap.set(`${s.wx.toFixed(2)},${s.wy.toFixed(2)}`, s));
+        this.stalks = [];
+        const speed = 0.28 + (this.level - 1) * 0.08;
+
+        for (let r = 0; r < this.rows; r++) {
+          for (let c = 0; c < this.cols; c++) {
+            const sx = this.anchorX - 0.65 - c * this.spacing;
+            const sy = this.anchorY - 0.65 - r * this.spacing;
+            const key = `${sx.toFixed(2)},${sy.toFixed(2)}`;
+            const st = oldMap.get(key) || new CornStalk(sx, sy);
+            st.regrowSpeed = speed;
+            this.stalks.push(st);
+          }
+        }
+      }
+
+      upgrade() {
+        this.level++;
+        if (this.cols < 7 && this.cols <= this.rows) this.cols++;
+        else if (this.rows < 8) this.rows++;
+        this.rebuildStalks();
+      }
+
+      update(dt) { for (const s of this.stalks) s.update(dt); }
+
+      drawGround(ctx) {
+        const b = this.getBounds();
+        IsoRenderer.drawIsoTile(ctx, b.x1, b.y1, b.w, b.h, '#8c5832', '#633819', 3);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(54, 29, 12, 0.35)';
+        ctx.lineWidth = 2.6;
+        for (let r = 0; r < this.rows; r++) {
+          const sy = this.anchorY - 0.65 - r * this.spacing;
+          const p1 = IsoMath.worldToScreen(b.x1 + 0.25, sy);
+          const p2 = IsoMath.worldToScreen(b.x2 - 0.25, sy);
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    /**
+     * Galinheiro + Piscina de Ovos com Visual Cap Inteligente (máx 32 3D + badge real)
+     */
+    class ChickenCoop {
+      constructor(wx, wy, unlocked = true, id = 1) {
+        this.id = id;
+        this.wx = wx; this.wy = wy;
+        this.w = 3.4; this.d = 2.6;
+        this.unlocked = unlocked;
+        this.level = 1;
+
+        this.cornStored = unlocked ? 8 : 0;
+        this.maxCorn = 40;
+        this.eggsCount = unlocked ? 6 : 0;
+        this.maxEggs = 180;
+        this.layTimer = 0;
+
+        this.solidRect = { x1: wx, y1: wy, x2: wx + this.w, y2: wy + this.d };
+        // Cocho de alimentação ao sul do galinheiro — interactPoint garantidamente livre!
+        this.feedZone = { wx: wx + this.w * 0.5, wy: wy + this.d + 0.95, radius: 1.85 };
+        this.feedInteract = { wx: wx + this.w * 0.5, wy: wy + this.d + 1.1 };
+
+        // Piscina de Ovos à esquerda do galinheiro, totalmente caminhável
+        this.poolCenter = { wx: wx - 2.2, wy: wy + 1.35 };
+        this.poolInteract = { wx: wx - 2.2, wy: wy + 1.35 };
+        this.collectRadius = 2.15;
+
+        this.chickenSlots = [
+          { ox: 0.65, oy: 0.65, phase: 0.0 },
+          { ox: 1.70, oy: 0.65, phase: 1.4 },
+          { ox: 2.75, oy: 0.65, phase: 2.8 },
+          { ox: 0.65, oy: 1.85, phase: 0.7 },
+          { ox: 1.70, oy: 1.85, phase: 2.1 },
+          { ox: 2.75, oy: 1.85, phase: 3.5 }
+        ];
+      }
+
+      get chickenCount() { return Math.min(6, 2 + this.level); }
+
+      upgrade() {
+        this.level++;
+        this.maxCorn += 18;
+        this.maxEggs += 45;
+      }
+
+      update(dt) {
+        if (!this.unlocked) return;
+        if (this.cornStored > 0 && this.eggsCount < this.maxEggs) {
+          const rate = (0.75 + this.level * 0.38);
+          this.layTimer += dt * rate;
+          if (this.layTimer >= 1.0) {
+            this.layTimer = 0;
+            this.cornStored--;
+            const yieldEggs = 2 + Math.floor((this.level - 1) / 3);
+            this.eggsCount = Math.min(this.maxEggs, this.eggsCount + yieldEggs);
+          }
+        }
+      }
+
+      drawBase(ctx, time) {
+        if (!this.unlocked) return;
+
+        // 1. Piscina de Ovos
+        const poolPos = IsoMath.worldToScreen(this.poolCenter.wx, this.poolCenter.wy);
+        ctx.save();
+        ctx.translate(poolPos.x, poolPos.y);
+        ctx.rotate(-0.46);
+        ctx.strokeStyle = this.eggsCount > 0 ? 'rgba(253, 224, 71, 0.75)' : 'rgba(56, 189, 248, 0.38)';
+        ctx.lineWidth = 2.8;
+        ctx.setLineDash([9, 8]);
+        ctx.lineDashOffset = -time * 22;
+        ctx.beginPath(); ctx.roundRect(-58, -36, 116, 72, 28); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#2563eb';
+        ctx.strokeStyle = '#1e3a8a';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-50, -30, 100, 60, 22); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#332922';
+        ctx.beginPath(); ctx.roundRect(-42, -23, 84, 46, 17); ctx.fill();
+        ctx.restore();
+
+        // Calha de ovos
+        IsoRenderer.drawIsoBox(ctx, this.wx - 1.15, this.wy + 1.05, 1.25, 0.7, 10, '#85583a', '#633f26', '#4a2e1b');
+
+        // 2. Prédio do Galinheiro
+        IsoRenderer.drawIsoBox(ctx, this.wx, this.wy, this.w, this.d, 25, '#c89e6e', '#9e744a', '#7c5835', '#573b20');
+        IsoRenderer.drawIsoBox(ctx, this.wx + 0.3, this.wy + this.d - 0.35, this.w - 0.6, 0.42, 15, '#3b82f6', '#2563eb', '#1d4ed8', '#1e3a8a');
+
+        const visCorn = Math.min(8, this.cornStored);
+        for (let i = 0; i < visCorn; i++) {
+          const p = IsoMath.worldToScreen(this.wx + 0.6 + (i % 4) * 0.7, this.wy + this.d - 0.12 + Math.floor(i / 4) * 0.12);
+          IsoRenderer.drawItemIcon(ctx, p.x, p.y - 15, 'corn', 0.85);
+        }
+
+        // Zona de alimentação
+        const lowCorn = this.cornStored < this.maxCorn * 0.25;
+        IsoRenderer.drawDashedZone(
+          ctx, this.feedZone.wx, this.feedZone.wy, 1.7, 1.15,
+          lowCorn ? '#fb923c' : '#22d3ee', time,
+          `🌽 ${this.cornStored}/${this.maxCorn}`
+        );
+      }
+
+      drawChickensAndEggs(ctx, time) {
+        if (!this.unlocked) return;
+
+        // Galinhas nos ninhos
+        for (let i = 0; i < this.chickenCount; i++) {
+          const ch = this.chickenSlots[i];
+          const p = IsoMath.worldToScreen(this.wx + ch.ox, this.wy + ch.oy);
+          const bob = Math.sin(time * 5.2 + ch.phase) * 2;
+          const baseY = p.y - 25;
+
+          ctx.save();
+          ctx.fillStyle = '#eab308'; ctx.strokeStyle = '#a16207'; ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.ellipse(p.x, baseY + 3, 12, 6.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#fffbeb'; ctx.strokeStyle = '#d6d3d1';
+          ctx.beginPath(); ctx.ellipse(p.x, baseY - 5 + bob, 9, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(p.x - 4.8, baseY - 12 + bob, 5.5, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.arc(p.x - 4.8, baseY - 17 + bob, 2.6, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.moveTo(p.x - 9, baseY - 12 + bob);
+          ctx.lineTo(p.x - 14, baseY - 10 + bob);
+          ctx.lineTo(p.x - 9, baseY - 8.8 + bob);
+          ctx.closePath(); ctx.fill();
+
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath(); ctx.arc(p.x - 6.5, baseY - 13 + bob, 1.2, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // Visual Cap Inteligente: máx 32 ovos 3D organizados + badge numérico real
+        const visEggs = Math.min(32, this.eggsCount);
+        for (let i = 0; i < visEggs; i++) {
+          const ring = Math.floor(i / 8);
+          const ang = (i % 8) * (Math.PI / 4) + ring * 0.4;
+          const rad = 0.25 + (ring % 2) * 0.45;
+          const layer = Math.floor(i / 16);
+          const p = IsoMath.worldToScreen(
+            this.poolCenter.wx + Math.cos(ang) * rad,
+            this.poolCenter.wy + Math.sin(ang) * rad * 0.75
+          );
+          IsoRenderer.drawItemIcon(ctx, p.x, p.y - layer * 5.5, 'egg', 1.0);
+        }
+
+        if (this.eggsCount > 0) {
+          const bp = IsoMath.worldToScreen(this.poolCenter.wx, this.poolCenter.wy);
+          ctx.save();
+          ctx.font = '800 12px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = '#0f172a';
+          ctx.strokeText(`🥚 ${this.eggsCount}`, bp.x, bp.y - 26);
+          ctx.fillStyle = '#fde047';
+          ctx.fillText(`🥚 ${this.eggsCount}`, bp.x, bp.y - 26);
+          ctx.restore();
+        }
+      }
+    }
+
+    /**
+     * Padaria Artesanal (Fase 7+): Milho + Ovos => Bolos Dourados!
+     */
+    class BakeryStation {
+      constructor(wx, wy) {
+        this.wx = wx; this.wy = wy;
+        this.w = 3.2; this.d = 2.8;
+        this.unlocked = false;
+        this.level = 1;
+
+        this.cornStored = 0;
+        this.eggsStored = 0;
+        this.maxIngredients = 40;
+        this.cakesReady = 0;
+        this.maxCakes = 60;
+        this.bakeTimer = 0;
+
+        this.solidRect = { x1: wx, y1: wy, x2: wx + this.w, y2: wy + this.d };
+        this.inputZone = { wx: wx - 1.2, wy: wy + 0.7, radius: 1.75 };
+        this.inputInteract = { wx: wx - 1.3, wy: wy + 0.7 };
+        this.outputZone = { wx: wx - 1.2, wy: wy + 2.35, radius: 1.75 };
+        this.outputInteract = { wx: wx - 1.3, wy: wy + 2.35 };
+      }
+
+      upgrade() { this.level++; this.maxIngredients += 15; this.maxCakes += 20; }
+
+      update(dt, game) {
+        if (!this.unlocked) return;
+        if (this.cornStored >= 1 && this.eggsStored >= 1 && this.cakesReady < this.maxCakes) {
+          const dur = Math.max(0.38, 1.5 - (this.level - 1) * 0.14);
+          this.bakeTimer += dt;
+          if (this.bakeTimer >= dur) {
+            this.bakeTimer = 0;
+            this.cornStored--;
+            this.eggsStored--;
+            this.cakesReady++;
+            game.sound.playCraft();
+            game.spawnParticles(this.wx + 1.5, this.wy + 1.4, 2.4, '#fde047', 5);
+          }
+        }
+      }
+
+      draw(ctx, time) {
+        if (!this.unlocked) return;
+        IsoRenderer.drawIsoBox(ctx, this.wx, this.wy, this.w, this.d, 32, '#fb923c', '#fde68a', '#f59e0b', '#9a3412');
+        IsoRenderer.drawIsoBox(ctx, this.wx - 0.15, this.wy - 0.15, this.w + 0.3, this.d + 0.3, 11, '#ef4444', '#dc2626', '#b91c1c', '#7f1d1d', 32);
+        IsoRenderer.drawIsoBox(ctx, this.wx + 2.1, this.wy + 0.4, 0.65, 0.65, 16, '#78716c', '#57534e', '#44403c', '#292524', 36);
+
+        const tp = IsoMath.worldToScreen(this.wx + this.w * 0.5, this.wy + this.d * 0.5);
+        ctx.save();
+        ctx.font = '800 12.5px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#7c2d12';
+        ctx.strokeText(`🎂 PADARIA Nv.${this.level}`, tp.x, tp.y - 52);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillText(`🎂 PADARIA Nv.${this.level}`, tp.x, tp.y - 52);
+        ctx.restore();
+
+        IsoRenderer.drawDashedZone(ctx, this.inputZone.wx, this.inputZone.wy, 1.5, 1.2, '#fb923c', time, `🌽${this.cornStored} 🥚${this.eggsStored}`);
+        IsoRenderer.drawDashedZone(ctx, this.outputZone.wx, this.outputZone.wy, 1.5, 1.2, '#fde047', time, this.cakesReady > 0 ? `🎂 ${this.cakesReady}` : 'BOLOS');
+
+        const vis = Math.min(20, this.cakesReady);
+        for (let i = 0; i < vis; i++) {
+          const p = IsoMath.worldToScreen(this.outputZone.wx - 0.25 + (i % 2) * 0.5, this.outputZone.wy - 0.15 + Math.floor((i % 4) / 2) * 0.3);
+          IsoRenderer.drawItemIcon(ctx, p.x, p.y - 4 - Math.floor(i / 4) * 6, 'cake', 1.0);
+        }
+      }
+    }
+
+    /**
+     * Curral de Vacas / Leiteria (Fase 10+): Milho => Leite Fresco em Latões 3D!
+     */
+    class CowBarn {
+      constructor(wx, wy) {
+        this.wx = wx; this.wy = wy;
+        this.w = 3.6; this.d = 2.8;
+        this.unlocked = false;
+        this.level = 1;
+
+        this.cornStored = 0;
+        this.maxCorn = 45;
+        this.milkReady = 0;
+        this.maxMilk = 80;
+        this.milkTimer = 0;
+
+        this.solidRect = { x1: wx, y1: wy, x2: wx + this.w, y2: wy + this.d };
+        this.feedZone = { wx: wx - 1.2, wy: wy + 0.75, radius: 1.75 };
+        this.feedInteract = { wx: wx - 1.3, wy: wy + 0.75 };
+        this.outputZone = { wx: wx - 1.2, wy: wy + 2.35, radius: 1.75 };
+        this.outputInteract = { wx: wx - 1.3, wy: wy + 2.35 };
+
+        this.cowSlots = [
+          { ox: 0.9, oy: 0.9, phase: 0.2 },
+          { ox: 2.4, oy: 0.9, phase: 1.8 },
+          { ox: 1.6, oy: 2.0, phase: 3.1 }
+        ];
+      }
+
+      upgrade() { this.level++; this.maxCorn += 20; this.maxMilk += 25; }
+
+      update(dt, game) {
+        if (!this.unlocked) return;
+        if (this.cornStored >= 1 && this.milkReady < this.maxMilk) {
+          const dur = Math.max(0.45, 1.55 - (this.level - 1) * 0.14);
+          this.milkTimer += dt;
+          if (this.milkTimer >= dur) {
+            this.milkTimer = 0;
+            this.cornStored--;
+            this.milkReady += 1 + Math.floor((this.level - 1) / 4);
+            this.milkReady = Math.min(this.maxMilk, this.milkReady);
+            game.spawnParticles(this.wx + 1.5, this.wy + 1.4, 1.6, '#e0f2fe', 4);
+          }
+        }
+      }
+
+      draw(ctx, time) {
+        if (!this.unlocked) return;
+
+        // Piso do curral (terra batida + palha)
+        IsoRenderer.drawIsoTile(ctx, this.wx, this.wy, this.w, this.d, '#a16207', '#713f12', 3);
+        // Pequeno celeiro vermelho no fundo do curral
+        IsoRenderer.drawIsoBox(ctx, this.wx + 2.2, this.wy + 0.15, 1.25, 2.5, 28, '#dc2626', '#b91c1c', '#991b1b', '#450a0a');
+
+        // Vaquinhas malhadas animadas
+        const cows = Math.min(3, 1 + Math.ceil(this.level / 2));
+        for (let i = 0; i < cows; i++) {
+          const c = this.cowSlots[i];
+          const p = IsoMath.worldToScreen(this.wx + c.ox, this.wy + c.oy);
+          const chew = Math.sin(time * 4 + c.phase) * 1.8;
+
+          ctx.save();
+          ctx.fillStyle = 'rgba(0,0,0,0.22)';
+          ctx.beginPath(); ctx.ellipse(p.x, p.y + 3, 13, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+
+          // Corpo branco da vaca
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.roundRect(p.x - 12, p.y - 16, 22, 13, 6); ctx.fill(); ctx.stroke();
+
+          // Manchas pretas
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath(); ctx.ellipse(p.x - 4, p.y - 11, 4.5, 3.2, 0.3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(p.x + 5, p.y - 9, 3.5, 2.6, -0.2, 0, Math.PI * 2); ctx.fill();
+
+          // Cabeça + focinho rosa
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(p.x - 13, p.y - 14 + chew, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fda4af';
+          ctx.beginPath(); ctx.ellipse(p.x - 16, p.y - 12 + chew, 4.2, 3, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        const tp = IsoMath.worldToScreen(this.wx + this.w * 0.5, this.wy + this.d * 0.5);
+        ctx.save();
+        ctx.font = '800 12.5px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#0f172a';
+        ctx.strokeText(`🐄 LEITERIA Nv.${this.level}`, tp.x, tp.y - 42);
+        ctx.fillStyle = '#bae6fd';
+        ctx.fillText(`🐄 LEITERIA Nv.${this.level}`, tp.x, tp.y - 42);
+        ctx.restore();
+
+        IsoRenderer.drawDashedZone(ctx, this.feedZone.wx, this.feedZone.wy, 1.5, 1.2, '#22d3ee', time, `🌽 ${this.cornStored}/${this.maxCorn}`);
+        IsoRenderer.drawDashedZone(ctx, this.outputZone.wx, this.outputZone.wy, 1.5, 1.2, '#e0f2fe', time, this.milkReady > 0 ? `🥛 ${this.milkReady}` : 'LEITE');
+
+        const vis = Math.min(20, this.milkReady);
+        for (let i = 0; i < vis; i++) {
+          const p = IsoMath.worldToScreen(this.outputZone.wx - 0.25 + (i % 2) * 0.5, this.outputZone.wy - 0.15 + Math.floor((i % 4) / 2) * 0.3);
+          IsoRenderer.drawItemIcon(ctx, p.x, p.y - 4 - Math.floor(i / 4) * 6, 'milk', 1.0);
+        }
+      }
+    }
+
+    /**
+     * Queijaria Gourmet (Fase 12+): Leite + Ovos => Queijos Artesanais!
+     */
+    class CheeseFactory {
+      constructor(wx, wy) {
+        this.wx = wx; this.wy = wy;
+        this.w = 3.2; this.d = 2.8;
+        this.unlocked = false;
+        this.level = 1;
+
+        this.milkStored = 0;
+        this.eggsStored = 0;
+        this.maxIngredients = 40;
+        this.cheeseReady = 0;
+        this.maxCheese = 60;
+        this.craftTimer = 0;
+
+        this.solidRect = { x1: wx, y1: wy, x2: wx + this.w, y2: wy + this.d };
+        this.inputZone = { wx: wx - 1.2, wy: wy + 0.7, radius: 1.75 };
+        this.inputInteract = { wx: wx - 1.3, wy: wy + 0.7 };
+        this.outputZone = { wx: wx - 1.2, wy: wy + 2.35, radius: 1.75 };
+        this.outputInteract = { wx: wx - 1.3, wy: wy + 2.35 };
+      }
+
+      upgrade() { this.level++; this.maxIngredients += 15; this.maxCheese += 20; }
+
+      update(dt, game) {
+        if (!this.unlocked) return;
+        if (this.milkStored >= 1 && this.eggsStored >= 1 && this.cheeseReady < this.maxCheese) {
+          const dur = Math.max(0.4, 1.65 - (this.level - 1) * 0.14);
+          this.craftTimer += dt;
+          if (this.craftTimer >= dur) {
+            this.craftTimer = 0;
+            this.milkStored--;
+            this.eggsStored--;
+            this.cheeseReady++;
+            game.sound.playCraft();
+            game.spawnParticles(this.wx + 1.5, this.wy + 1.4, 2.3, '#facc15', 5);
+          }
+        }
+      }
+
+      draw(ctx, time) {
+        if (!this.unlocked) return;
+        IsoRenderer.drawIsoBox(ctx, this.wx, this.wy, this.w, this.d, 30, '#fef08a', '#facc15', '#eab308', '#854d0e');
+        IsoRenderer.drawIsoBox(ctx, this.wx - 0.15, this.wy - 0.15, this.w + 0.3, this.d + 0.3, 10, '#7c3aed', '#6d28d9', '#5b21b6', '#2e1065', 30);
+
+        const tp = IsoMath.worldToScreen(this.wx + this.w * 0.5, this.wy + this.d * 0.5);
+        ctx.save();
+        ctx.font = '800 12.5px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#3b0764';
+        ctx.strokeText(`🧀 QUEIJARIA Nv.${this.level}`, tp.x, tp.y - 48);
+        ctx.fillStyle = '#fde047';
+        ctx.fillText(`🧀 QUEIJARIA Nv.${this.level}`, tp.x, tp.y - 48);
+        ctx.restore();
+
+        IsoRenderer.drawDashedZone(ctx, this.inputZone.wx, this.inputZone.wy, 1.5, 1.2, '#c084fc', time, `🥛${this.milkStored} 🥚${this.eggsStored}`);
+        IsoRenderer.drawDashedZone(ctx, this.outputZone.wx, this.outputZone.wy, 1.5, 1.2, '#facc15', time, this.cheeseReady > 0 ? `🧀 ${this.cheeseReady}` : 'QUEIJOS');
+
+        const vis = Math.min(20, this.cheeseReady);
+        for (let i = 0; i < vis; i++) {
+          const p = IsoMath.worldToScreen(this.outputZone.wx - 0.25 + (i % 2) * 0.5, this.outputZone.wy - 0.15 + Math.floor((i % 4) / 2) * 0.3);
+          IsoRenderer.drawItemIcon(ctx, p.x, p.y - 4 - Math.floor(i / 4) * 6, 'cheese', 1.0);
+        }
+      }
+    }
+
+    /**
+     * Silo Central + Trator Colheitadeira Autônomo 2.5D com Rodas Giratórias (Fase 18+)
+     */
+    class SiloTractor {
+      constructor(wx, wy) {
+        this.wx = wx; this.wy = wy;
+        this.w = 2.0; this.d = 2.0;
+        this.unlocked = false;
+        this.level = 1;
+
+        this.cornStored = 0;
+        this.maxCorn = 150;
+
+        this.solidRect = { x1: wx, y1: wy, x2: wx + this.w, y2: wy + this.d };
+        this.pickupZone = { wx: wx + 1.0, wy: wy + 2.8, radius: 1.8 };
+        this.pickupInteract = { wx: wx + 1.0, wy: wy + 2.8 };
+
+        // Estado do Trator patrulhando o milharal
+        this.tractorX = 0.0;
+        this.tractorY = 4.0;
+        this.tractorDir = -1; // -1 vai para -X, +1 vai para +X
+        this.tractorRow = 0;
+        this.wheelRot = 0;
+        this.smokeTimer = 0;
+      }
+
+      upgrade() { this.level++; this.maxCorn += 60; }
+
+      update(dt, game) {
+        if (!this.unlocked) return;
+        const b = game.cornField.getBounds();
+        const speed = 2.6 + (this.level - 1) * 0.45;
+        this.tractorX += this.tractorDir * speed * dt;
+        this.wheelRot += dt * speed * 3.8;
+
+        // Fumaça no escapamento do trator
+        this.smokeTimer += dt;
+        if (this.smokeTimer >= 0.22) {
+          this.smokeTimer = 0;
+          game.spawnParticles(this.tractorX, this.tractorY - 0.3, 1.9, 'rgba(226, 232, 240, 0.7)', 1);
+        }
+
+        if (this.tractorX < b.x1 + 0.5) {
+          this.tractorX = b.x1 + 0.5;
+          this.tractorDir = 1;
+          this.tractorRow = (this.tractorRow + 1) % game.cornField.rows;
+        } else if (this.tractorX > b.x2 - 0.5) {
+          this.tractorX = b.x2 - 0.5;
+          this.tractorDir = -1;
+          this.tractorRow = (this.tractorRow + 1) % game.cornField.rows;
+        }
+        const targetY = game.cornField.anchorY - 0.65 - this.tractorRow * game.cornField.spacing;
+        this.tractorY = IsoMath.lerp(this.tractorY, targetY, Math.min(1, dt * 6));
+
+        // Colhe automaticamente pés maduros próximos e envia para o Silo (e abastece Galinheiros vazios)
+        if (this.cornStored < this.maxCorn) {
+          for (const stalk of game.cornField.stalks) {
+            if (stalk.isRipe && IsoMath.dist(this.tractorX, this.tractorY, stalk.wx, stalk.wy) <= 1.35) {
+              if (stalk.harvest()) {
+                this.cornStored = Math.min(this.maxCorn, this.cornStored + 1);
+                game.spawnParticles(stalk.wx, stalk.wy, 0.7, '#facc15', 3);
+              }
+            }
+          }
+        }
+      }
+
+      drawSilo(ctx, time) {
+        if (!this.unlocked) return;
+        IsoRenderer.drawIsoBox(ctx, this.wx, this.wy, this.w, this.d, 44, '#ef4444', '#e2e8f0', '#cbd5e1', '#475569');
+        IsoRenderer.drawIsoBox(ctx, this.wx + 0.15, this.wy + 0.15, this.w - 0.3, this.d - 0.3, 12, '#dc2626', '#b91c1c', '#991b1b', '#450a0a', 44);
+
+        const tp = IsoMath.worldToScreen(this.wx + 1.0, this.wy + 1.0);
+        ctx.save();
+        ctx.font = '800 12px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#0f172a';
+        ctx.strokeText(`🚜 SILO 🌽${this.cornStored}`, tp.x, tp.y - 62);
+        ctx.fillStyle = '#fde047';
+        ctx.fillText(`🚜 SILO 🌽${this.cornStored}`, tp.x, tp.y - 62);
+        ctx.restore();
+
+        IsoRenderer.drawDashedZone(ctx, this.pickupZone.wx, this.pickupZone.wy, 1.5, 1.1, '#facc15', time, `🌽 ${this.cornStored}`);
+      }
+
+      drawTractor(ctx) {
+        if (!this.unlocked) return;
+        const tx = this.tractorX - 0.65;
+        const ty = this.tractorY - 0.45;
+
+        // Rodas traseiras (grandes) e dianteiras
+        IsoRenderer.drawWheel3D(ctx, tx + 0.25, ty + 0.95, 12, this.wheelRot);
+        IsoRenderer.drawWheel3D(ctx, tx + 1.15, ty + 0.95, 8.5, this.wheelRot * 1.3);
+
+        // Chassi verde do trator colheitadeira
+        IsoRenderer.drawIsoBox(ctx, tx, ty, 1.35, 0.9, 17, '#22c55e', '#16a34a', '#15803d', '#052e16', 6);
+        // Cabine amarela
+        IsoRenderer.drawIsoBox(ctx, tx + 0.15, ty + 0.12, 0.6, 0.65, 14, '#fde047', '#38bdf8', '#0284c7', '#1e3a8a', 23);
+        // Lâmina colheitadeira frontal
+        IsoRenderer.drawIsoBox(ctx, tx + 1.32, ty - 0.1, 0.28, 1.1, 8, '#f59e0b', '#d97706', '#b45309', '#451a03', 3);
+      }
+    }
+
+    /**
+     * Cliente da Banca (Normal ou VIP Dourado com coroa pagando 2.5x)
+     */
+    class Customer {
+      constructor(wx, wy, wantedType, wantedQty, palette, isVip = false) {
+        this.wx = wx; this.wy = wy;
+        this.targetWx = wx; this.targetWy = wy;
+        this.wantedType = wantedType;
+        this.wantedQty = wantedQty;
+        this.palette = palette;
+        this.isVip = isVip;
+        this.served = false;
+        this.walkCycle = Math.random() * 6;
+      }
+
+      update(dt) {
+        const dx = this.targetWx - this.wx;
+        const dy = this.targetWy - this.wy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0.05) {
+          const speed = 3.8;
+          this.wx += (dx / dist) * Math.min(dist, speed * dt);
+          this.wy += (dy / dist) * Math.min(dist, speed * dt);
+          this.walkCycle += dt * 12;
+        }
+      }
+
+      draw(ctx, isFront) {
+        const pos = IsoMath.worldToScreen(this.wx, this.wy);
+        const bob = Math.abs(Math.sin(this.walkCycle)) * 2.6;
+
+        ctx.save();
+        if (this.isVip) {
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.36)';
+          ctx.beginPath(); ctx.ellipse(pos.x, pos.y, 15, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        ctx.beginPath(); ctx.ellipse(pos.x, pos.y, 10, 5.2, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = this.isVip ? '#1e1b4b' : this.palette.pants;
+        ctx.fillRect(pos.x - 4.8, pos.y - 15 - bob * 0.3, 3.8, 14);
+        ctx.fillRect(pos.x + 1, pos.y - 15 + bob * 0.3, 3.8, 14);
+
+        ctx.fillStyle = this.isVip ? '#eab308' : this.palette.shirt;
+        ctx.beginPath(); ctx.roundRect(pos.x - 6.8, pos.y - 30 - bob, 13.6, 16, 5); ctx.fill();
+
+        ctx.fillStyle = this.palette.skin;
+        ctx.beginPath(); ctx.arc(pos.x, pos.y - 37 - bob, 7, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = this.palette.hair;
+        ctx.beginPath(); ctx.arc(pos.x + 1, pos.y - 39 - bob, 7.2, Math.PI * 0.9, Math.PI * 2.2); ctx.fill();
+
+        if (this.isVip) {
+          ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(pos.x - 5.5, pos.y - 45 - bob);
+          ctx.lineTo(pos.x - 3.5, pos.y - 52 - bob);
+          ctx.lineTo(pos.x, pos.y - 47 - bob);
+          ctx.lineTo(pos.x + 3.5, pos.y - 52 - bob);
+          ctx.lineTo(pos.x + 5.5, pos.y - 45 - bob);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+
+        if (!this.served && isFront) {
+          const bx = pos.x + 25;
+          const by = pos.y - 54;
+          ctx.fillStyle = this.isVip ? '#fef9c3' : '#ffffff';
+          ctx.strokeStyle = this.isVip ? '#eab308' : '#cbd5e1';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.roundRect(bx - 23, by - 15, 52, 28, 9); ctx.fill(); ctx.stroke();
+
+          IsoRenderer.drawItemIcon(ctx, bx - 7, by - 1, this.wantedType, 1.0);
+          ctx.fillStyle = '#1e293b';
+          ctx.font = '800 15px Fredoka, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`${this.wantedQty}`, bx + 7, by + 5);
+        }
+        ctx.restore();
+      }
+    }
+
+    /**
+     * Banca / Empório de Vendas (Banca 1 na Fase 1, Empório 2 na Fase 14)
+     */
+    class CounterStation {
+      constructor(wx, wy, unlocked = true, id = 1) {
+        this.id = id;
+        this.wx = wx; this.wy = wy;
+        this.w = 3.6; this.d = 1.0;
+        this.unlocked = unlocked;
+        this.level = 1;
+
+        this.stock = { egg: 0, milk: 0, cake: 0, cheese: 0 };
+        this.maxPerType = 45;
+        this.cashStored = 0;
+        this.hasCashier = id === 2; // Empório 2 já vem com caixa automático
+        this.vipEnabled = false;
+
+        this.solidRect = { x1: wx, y1: wy, x2: wx + this.w, y2: wy + this.d };
+        this.dropZone = { wx: wx + 1.8, wy: wy - 1.15, radius: 1.7 };
+        this.dropInteract = { wx: wx + 1.8, wy: wy - 1.2 };
+        this.cashZone = { wx: wx - 1.1, wy: wy - 0.9, radius: 1.5 };
+
+        this.customers = [];
+        this.spawnTimer = 0;
+        this.palettes = [
+          { shirt: '#d946ef', pants: '#4c1d95', hair: '#fef08a', skin: '#fed7aa' },
+          { shirt: '#0284c7', pants: '#1e293b', hair: '#78350f', skin: '#fde68a' },
+          { shirt: '#f43f5e', pants: '#881337', hair: '#9a3412', skin: '#fed7aa' },
+          { shirt: '#10b981', pants: '#064e3b', hair: '#d97706', skin: '#fde68a' }
+        ];
+
+        if (unlocked) {
+          for (let i = 0; i < 4; i++) this.enqueueCustomer(true, ['egg']);
+        }
+      }
+
+      upgrade() { this.level++; this.maxPerType += 20; }
+
+      getAvailableTypes(game) {
+        const types = ['egg'];
+        if (game.bakery.unlocked && (this.stock.cake > 0 || game.bakery.cakesReady > 0)) types.push('cake');
+        if (game.cowBarn.unlocked && (this.stock.milk > 0 || game.cowBarn.milkReady > 0)) types.push('milk');
+        if (game.cheeseFactory.unlocked && (this.stock.cheese > 0 || game.cheeseFactory.cheeseReady > 0)) types.push('cheese');
+        return types;
+      }
+
+      enqueueCustomer(immediate = false, availableTypes = ['egg']) {
+        const idx = this.customers.length;
+        const targetWx = this.wx + 1.1 + idx * 1.1;
+        const targetWy = this.wy + 1.85;
+        const startWx = immediate ? targetWx : targetWx + 5.0;
+
+        const wantedType = availableTypes[Math.floor(Math.random() * availableTypes.length)];
+        const wantedQty = wantedType === 'egg' ? Math.floor(Math.random() * 3) + 2 : Math.floor(Math.random() * 2) + 1;
+        const isVip = this.vipEnabled && Math.random() < 0.36;
+        const pal = this.palettes[Math.floor(Math.random() * this.palettes.length)];
+
+        const c = new Customer(startWx, targetWy, wantedType, wantedQty, pal, isVip);
+        c.targetWx = targetWx; c.targetWy = targetWy;
+        this.customers.push(c);
+      }
+
+      update(dt, game) {
+        if (!this.unlocked) return;
+
+        this.customers.forEach((c, idx) => {
+          c.targetWx = this.wx + 1.1 + idx * 1.1;
+          c.targetWy = this.wy + 1.85;
+          c.update(dt);
+        });
+
+        if (this.customers.length < 4) {
+          this.spawnTimer += dt;
+          if (this.spawnTimer >= 0.85) {
+            this.spawnTimer = 0;
+            this.enqueueCustomer(false, this.getAvailableTypes(game));
+          }
+        }
+
+        const front = this.customers[0];
+        if (front && !front.served && IsoMath.dist(front.wx, front.wy, front.targetWx, front.targetWy) < 0.25) {
+          const t = front.wantedType;
+          if (this.stock[t] >= front.wantedQty) {
+            this.stock[t] -= front.wantedQty;
+
+            const basePrices = { egg: 9, milk: 24, cake: 48, cheese: 85 };
+            const stationMult = 1 + (this.level - 1) * 0.25;
+            const vipMult = front.isVip ? 2.5 : 1.0;
+            const earned = Math.round(front.wantedQty * basePrices[t] * stationMult * vipMult * game.profitMultiplier);
+
+            if (this.hasCashier) {
+              game.addMoney(earned);
+              game.sound.playCash();
+            } else {
+              this.cashStored += earned;
+              game.sound.playPop();
+            }
+
+            front.served = true;
+            this.customers.shift();
+
+            const tag = front.isVip ? `+$${IsoMath.formatMoney(earned)} VIP!` : `+$${IsoMath.formatMoney(earned)}`;
+            game.addFloatingText(this.wx + 1.6, this.wy + 0.4, 2.2, tag, front.isVip ? '#fde047' : '#4ade80', front.isVip ? 1.25 : 1.05);
+            game.spawnParticles(this.wx + 1.6, this.wy + 0.4, 1.4, front.isVip ? '#fde047' : '#4ade80', 6);
+          }
+        }
+      }
+
+      draw(ctx, time) {
+        if (!this.unlocked) return;
+        const topCol = this.id === 1 ? '#38bdf8' : '#a78bfa';
+        const rimCol = this.id === 1 ? '#0284c7' : '#7c3aed';
+        IsoRenderer.drawIsoBox(ctx, this.wx, this.wy, this.w, this.d, 21, topCol, '#b45309', '#92400e', '#0369a1');
+        IsoRenderer.drawIsoBox(ctx, this.wx - 0.05, this.wy - 0.05, this.w + 0.1, this.d + 0.1, 5, topCol, rimCol, rimCol, null, 21);
+
+        // Caixa registradora
+        IsoRenderer.drawIsoBox(ctx, this.wx + 0.22, this.wy + 0.22, 0.52, 0.52, 13, '#cbd5e1', '#94a3b8', '#64748b', '#334155', 22);
+
+        if (this.hasCashier) {
+          const cp = IsoMath.worldToScreen(this.wx + 0.5, this.wy - 0.3);
+          ctx.save();
+          ctx.fillStyle = '#0284c7';
+          ctx.beginPath(); ctx.roundRect(cp.x - 5.5, cp.y - 26, 11, 15, 4); ctx.fill();
+          ctx.fillStyle = '#fed7aa';
+          ctx.beginPath(); ctx.arc(cp.x, cp.y - 32, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc(cp.x, cp.y - 35, 6.5, Math.PI, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // Renderiza itens na bancada com Visual Cap
+        const slots = [
+          { type: 'egg', ox: 0.95 },
+          { type: 'milk', ox: 1.65 },
+          { type: 'cake', ox: 2.35 },
+          { type: 'cheese', ox: 3.05 }
+        ];
+        for (const s of slots) {
+          const count = this.stock[s.type];
+          const vis = Math.min(8, count);
+          for (let i = 0; i < vis; i++) {
+            const p = IsoMath.worldToScreen(this.wx + s.ox, this.wy + 0.45);
+            IsoRenderer.drawItemIcon(ctx, p.x, p.y - 27 - i * 5.2, s.type, 0.92);
+          }
+        }
+
+        IsoRenderer.drawDashedZone(ctx, this.dropZone.wx, this.dropZone.wy, 1.7, 1.15, '#ffffff', time, this.id === 1 ? 'BANCA 1' : 'EMPÓRIO 2');
+
+        // Tapete de dinheiro
+        if (!this.hasCashier || this.cashStored > 0) {
+          IsoRenderer.drawIsoTile(ctx, this.cashZone.wx - 0.75, this.cashZone.wy - 0.65, 1.5, 1.3, '#475569', '#38bdf8', 2.6);
+          const stacks = Math.min(24, Math.ceil(this.cashStored / 15));
+          for (let i = 0; i < stacks; i++) {
+            const cp = IsoMath.worldToScreen(this.cashZone.wx - 0.35 + (i % 3) * 0.35, this.cashZone.wy - 0.2 + Math.floor((i % 6) / 3) * 0.42);
+            IsoRenderer.drawItemIcon(ctx, cp.x, cp.y - Math.floor(i / 6) * 4.5, 'cash', 0.95);
+          }
+        }
+      }
+    }
+
+    /**
+     * Estação de Caminhão 2.5D COM 4 RODAS 3D GIRATÓRIAS, FARÓIS E FUMAÇA!
+     * style: 'blue' (Expresso Ovos/Bolos - Fase 4) | 'gold' (Baú Gigante Bolos/Queijos/Leite - Fase 16)
+     */
+    class TruckStation {
+      constructor(wx, wy, style = 'blue') {
+        this.wx = wx; this.wy = wy;
+        this.w = 2.8; this.d = 1.0;
+        this.style = style;
+        this.unlocked = false;
+        this.level = 1;
+
+        this.itemsBuffered = 0;
+        this.cartonsLoaded = 0;
+        this.cartonCapacity = style === 'blue' ? 3 : 4;
+        this.packTimer = 0;
+        this.truckState = 'waiting';
+        this.truckOffset = 0;
+        this.wheelRot = 0;
+        this.smokeTimer = 0;
+
+        this.solidRect = { x1: wx, y1: wy, x2: wx + this.w, y2: wy + this.d };
+        this.dropZone = { wx: wx + 1.4, wy: wy - 1.15, radius: 1.7 };
+        this.dropInteract = { wx: wx + 1.4, wy: wy - 1.2 };
+      }
+
+      acceptsType(type) {
+        if (this.style === 'blue') return type === 'egg' || type === 'cake';
+        return type === 'cake' || type === 'cheese' || type === 'milk';
+      }
+
+      upgrade() { this.level++; }
+
+      update(dt, game) {
+        if (!this.unlocked) return;
+
+        const neededPerCarton = this.style === 'blue' ? 4 : 3;
+        if (this.truckState === 'waiting' && this.itemsBuffered >= neededPerCarton && this.cartonsLoaded < this.cartonCapacity) {
+          this.packTimer += dt;
+          if (this.packTimer >= 0.3) {
+            this.packTimer = 0;
+            this.itemsBuffered -= neededPerCarton;
+            this.cartonsLoaded++;
+            game.sound.playDrop();
+
+            if (this.cartonsLoaded >= this.cartonCapacity) {
+              this.truckState = 'leaving';
+              const baseReward = this.style === 'blue' ? 180 : 1200;
+              const reward = Math.round((baseReward + game.phase * 55) * (1 + (this.level - 1) * 0.35) * game.profitMultiplier);
+              game.addMoney(reward);
+              game.sound.playCash();
+              game.addFloatingText(this.wx + 1.3, this.wy + 2.2, 2.8, `+$${IsoMath.formatMoney(reward)} 🚚!`, '#38bdf8', 1.3);
+              game.spawnParticles(this.wx + 1.3, this.wy + 2.2, 1.5, '#38bdf8', 12);
+            }
+          }
+        }
+
+        if (this.truckState === 'leaving') {
+          const spd = 9.5;
+          this.truckOffset += dt * spd;
+          this.wheelRot += dt * spd * 2.6;
+          this.smokeTimer += dt;
+          if (this.smokeTimer >= 0.12) {
+            this.smokeTimer = 0;
+            game.spawnParticles(this.wx + this.truckOffset - 0.1, this.wy + 2.6, 0.7, 'rgba(226, 232, 240, 0.75)', 2);
+          }
+          if (this.truckOffset > 18) {
+            this.cartonsLoaded = 0;
+            this.truckOffset = -18;
+            this.truckState = 'arriving';
+          }
+        } else if (this.truckState === 'arriving') {
+          const spd = 9.5;
+          this.truckOffset += dt * spd;
+          this.wheelRot += dt * spd * 2.6;
+          if (this.truckOffset >= 0) {
+            this.truckOffset = 0;
+            this.truckState = 'waiting';
+          }
+        }
+      }
+
+      draw(ctx, time) {
+        if (!this.unlocked) return;
+        const isBlue = this.style === 'blue';
+
+        // Doca de carga
+        IsoRenderer.drawIsoBox(
+          ctx, this.wx, this.wy, this.w, this.d, 19,
+          isBlue ? '#60a5fa' : '#fbbf24',
+          isBlue ? '#2563eb' : '#d97706',
+          isBlue ? '#1d4ed8' : '#b45309',
+          '#1e293b'
+        );
+
+        IsoRenderer.drawDashedZone(
+          ctx, this.dropZone.wx, this.dropZone.wy, 1.7, 1.15,
+          isBlue ? '#38bdf8' : '#facc15', time,
+          isBlue ? `🚚 ${this.itemsBuffered} (🥚🎂)` : `🚛 ${this.itemsBuffered} (🥛🎂🧀)`
+        );
+
+        // Caminhão 2.5D detalhado na estrada
+        const tx = this.wx - 0.2 + this.truckOffset;
+        const ty = this.wy + 2.45;
+        const cargoLen = isBlue ? 1.85 : 2.25;
+
+        // Sombra projetada no asfalto
+        const sp = IsoMath.worldToScreen(tx + (cargoLen + 0.9) * 0.5, ty + 0.65);
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+        ctx.beginPath();
+        ctx.ellipse(sp.x, sp.y + 4, isBlue ? 66 : 76, 22, 0.44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Rodas traseiras (lado oculto levemente visível) e lado frontal
+        IsoRenderer.drawWheel3D(ctx, tx + 0.48, ty + 1.18, 10.5, this.wheelRot);
+        IsoRenderer.drawWheel3D(ctx, tx + cargoLen + 0.58, ty + 1.18, 10.5, this.wheelRot);
+
+        // Carroceria / Baú elevado sobre os eixos (zOffset = 7px)
+        if (isBlue) {
+          IsoRenderer.drawIsoBox(ctx, tx, ty, cargoLen, 1.18, 18, '#1d4ed8', '#2563eb', '#1e40af', '#172554', 7);
+          // Caixas visíveis na caçamba
+          for (let i = 0; i < this.cartonsLoaded; i++) {
+            const cp = IsoMath.worldToScreen(tx + 0.42 + i * 0.5, ty + 0.58);
+            IsoRenderer.drawItemIcon(ctx, cp.x, cp.y - 27, 'carton', 0.95);
+          }
+        } else {
+          // Caminhão Baú Dourado/Vermelho fechado
+          IsoRenderer.drawIsoBox(ctx, tx, ty, cargoLen, 1.22, 32, '#fde047', '#ef4444', '#dc2626', '#7f1d1d', 7);
+          // Faixa dourada lateral no baú
+          IsoRenderer.drawIsoBox(ctx, tx + 0.1, ty + 0.05, cargoLen - 0.2, 1.15, 6, '#facc15', '#f59e0b', '#d97706', null, 18);
+        }
+
+        // Cabine do motorista
+        const cabX = tx + cargoLen;
+        IsoRenderer.drawIsoBox(
+          ctx, cabX, ty, 0.98, 1.18, 28,
+          isBlue ? '#3b82f6' : '#f59e0b',
+          isBlue ? '#2563eb' : '#d97706',
+          isBlue ? '#1d4ed8' : '#b45309',
+          '#172554', 7
+        );
+
+        // Para-brisa com reflexo
+        IsoRenderer.drawIsoBox(ctx, cabX + 0.52, ty + 0.1, 0.48, 0.98, 12, '#e0f2fe', '#7dd3fc', '#38bdf8', '#0284c7', 21);
+
+        // Para-choque cromado + faróis acesos
+        IsoRenderer.drawIsoBox(ctx, cabX + 0.95, ty + 0.04, 0.14, 1.1, 6, '#e2e8f0', '#cbd5e1', '#94a3b8', '#475569', 7);
+        const hl1 = IsoMath.worldToScreen(cabX + 1.05, ty + 0.22);
+        const hl2 = IsoMath.worldToScreen(cabX + 1.05, ty + 0.95);
+        ctx.save();
+        ctx.fillStyle = '#fef08a';
+        ctx.shadowColor = '#facc15';
+        ctx.shadowBlur = 8;
+        ctx.beginPath(); ctx.arc(hl1.x, hl1.y - 15, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(hl2.x, hl2.y - 15, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Balão de pedido quando aguardando
+        if (this.truckState === 'waiting') {
+          const rem = this.cartonCapacity - this.cartonsLoaded;
+          const bp = IsoMath.worldToScreen(tx + cargoLen * 0.7, ty - 0.2);
+          const bx = bp.x;
+          const by = bp.y - 56;
+          ctx.save();
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = isBlue ? '#38bdf8' : '#f59e0b';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.roundRect(bx - 27, by - 16, 56, 30, 9); ctx.fill(); ctx.stroke();
+          IsoRenderer.drawItemIcon(ctx, bx - 9, by - 1, 'carton', 0.88);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '800 15px Fredoka, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`${rem}`, bx + 8, by + 5);
+          ctx.restore();
+        }
+      }
+    }
+
+    /**
+     * Pad de Desbloqueio no Chão com CONFIRMAÇÃO RADIAL DE 0.45s (Anti-Toque Acidental!)
+     */
+    class UnlockPad {
+      constructor(config) {
+        this.id = config.id;
+        this.wx = config.wx; this.wy = config.wy;
+        this.cost = config.cost;
+        this.paid = 0;
+        this.icon = config.icon;
+        this.label = config.label;
+        this.minPhase = config.minPhase;
+        this.unlocked = false;
+        this.onUnlock = config.onUnlock;
+        this.radius = 1.15;
+        this.holdTimer = 0;
+        this.holdRequired = 0.45; // Exige 0.45s parado em cima antes de cobrar!
+        this.payTick = 0;
+      }
+
+      isVisible(game) { return !this.unlocked && game.phase >= this.minPhase; }
+      get remainingCost() { return Math.max(0, this.cost - this.paid); }
+
+      completeUnlock(game) {
+        if (this.unlocked) return;
+        this.unlocked = true;
+        this.paid = this.cost;
+        game.sound.playUpgrade();
+        game.spawnParticles(this.wx, this.wy, 1.0, '#4ade80', 16);
+        game.addFloatingText(this.wx, this.wy, 2.2, `${this.label} LIBERADO!`, '#fde047', 1.25);
+        if (this.onUnlock) this.onUnlock(game);
+        game.rebuildNavigation();
+        game.saveGame();
+      }
+
+      update(dt, player, game) {
+        if (!this.isVisible(game)) return;
+        const inside = IsoMath.dist(player.wx, player.wy, this.wx, this.wy) <= this.radius;
+
+        if (inside && game.money > 0) {
+          this.holdTimer = Math.min(this.holdRequired, this.holdTimer + dt);
+          if (this.holdTimer >= this.holdRequired) {
+            this.payTick += dt;
+            const rate = Math.max(40, Math.ceil(this.cost * 1.8));
+            const amt = Math.min(game.money, this.remainingCost, Math.max(1, Math.round(rate * dt * 2.5)));
+            if (amt > 0) {
+              game.spendMoney(amt);
+              this.paid += amt;
+              if (this.payTick >= 0.08) {
+                this.payTick = 0;
+                game.sound.playTone(620 + (this.paid / this.cost) * 400, 'sine', 0.05, 0.06);
+                game.spawnParticles(this.wx, this.wy, 0.4, '#38bdf8', 2);
+              }
+            }
+            if (this.remainingCost <= 0) this.completeUnlock(game);
+          }
+        } else {
+          this.holdTimer = Math.max(0, this.holdTimer - dt * 2.5);
+        }
+      }
+
+      draw(ctx, time, game) {
+        if (!this.isVisible(game)) return;
+        const w = 1.6; const h = 1.6;
+        const affordable = game.money >= this.remainingCost;
+        const progress = this.paid / this.cost;
+
+        IsoRenderer.drawIsoTile(
+          ctx, this.wx - w * 0.5, this.wy - h * 0.5, w, h,
+          affordable ? 'rgba(74, 222, 128, 0.34)' : 'rgba(56, 189, 248, 0.28)',
+          affordable ? '#4ade80' : '#38bdf8', 3.2
+        );
+
+        if (progress > 0) {
+          IsoRenderer.drawIsoTile(ctx, this.wx - w * 0.5, this.wy - h * 0.5, w * progress, h, 'rgba(74, 222, 128, 0.65)');
+        }
+
+        const c = IsoMath.worldToScreen(this.wx, this.wy);
+        ctx.save();
+        ctx.translate(c.x, c.y + Math.sin(time * 4) * 1.6);
+
+        // Anel radial de confirmação (0.45s) quando o jogador para sobre o pad
+        if (this.holdTimer > 0.02 && this.holdTimer < this.holdRequired) {
+          const pct = this.holdTimer / this.holdRequired;
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 26, -Math.PI * 0.5, -Math.PI * 0.5 + pct * Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '20px Fredoka, sans-serif';
+        ctx.fillText(this.icon, 0, -8);
+
+        ctx.font = '900 14px Fredoka, sans-serif';
+        ctx.lineWidth = 3.4;
+        ctx.strokeStyle = '#0f172a';
+        ctx.strokeText(`$${IsoMath.formatMoney(this.remainingCost)}`, 0, 12);
+        ctx.fillStyle = affordable ? '#86efac' : '#ffffff';
+        ctx.fillText(`$${IsoMath.formatMoney(this.remainingCost)}`, 0, 12);
+
+        ctx.font = '700 10.5px Fredoka, sans-serif';
+        ctx.strokeText(this.label, 0, -25);
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillText(this.label, 0, -25);
+        ctx.restore();
+      }
+    }
+
+    // ============================================================================
+    // 7. JOGADOR (MOCHILA MISTA) E AJUDANTES IA (PATHFINDING A* REAL)
+    // ============================================================================
+    class Player {
+      constructor(wx, wy) {
+        this.wx = wx; this.wy = wy;
+        this.radius = 0.36;
+        this.speed = 5.8;
+        this.harvestRadius = 1.25;
+        this.maxCapacity = 14;
+        this.backpack = [];
+        this.facingAngle = 0;
+        this.walkCycle = 0;
+        this.scytheSwing = 0;
+        this.actionCooldown = 0;
+        this.stackSwayX = 0;
+      }
+
+      get isFull() { return this.backpack.length >= this.maxCapacity; }
+      countType(t) { let c = 0; for (const it of this.backpack) if (it === t) c++; return c; }
+      addItem(t) { if (this.isFull) return false; this.backpack.push(t); return true; }
+      removeItem(t) { const i = this.backpack.lastIndexOf(t); if (i === -1) return false; this.backpack.splice(i, 1); return true; }
+      clearBackpack() { const n = this.backpack.length; this.backpack = []; return n; }
+
+      update(dt, inputVec, game) {
+        if (inputVec.x !== 0 || inputVec.y !== 0) {
+          const res = game.moveWithCollision(this.wx, this.wy, inputVec.x * this.speed * dt, inputVec.y * this.speed * dt, this.radius);
+          this.wx = res.x; this.wy = res.y;
+          this.facingAngle = Math.atan2(inputVec.y, inputVec.x);
+          this.walkCycle += dt * 14;
+          this.stackSwayX = IsoMath.lerp(this.stackSwayX, -inputVec.x * 7, dt * 8);
+        } else {
+          this.walkCycle = 0;
+          this.stackSwayX = IsoMath.lerp(this.stackSwayX, 0, dt * 10);
+        }
+
+        if (this.scytheSwing > 0) this.scytheSwing = Math.max(0, this.scytheSwing - dt * 5.5);
+        this.actionCooldown = Math.max(0, this.actionCooldown - dt);
+
+        // 1. Colher Milho
+        if (!this.isFull) {
+          for (const stalk of game.cornField.stalks) {
+            if (stalk.isRipe && IsoMath.dist(this.wx, this.wy, stalk.wx, stalk.wy) <= this.harvestRadius) {
+              if (stalk.harvest()) {
+                this.addItem('corn');
+                this.scytheSwing = 1.0;
+                game.sound.playHarvest();
+                game.spawnParticles(stalk.wx, stalk.wy, 0.7, '#facc15', 4);
+                if (this.isFull) break;
+              }
+            }
+          }
+        }
+
+        // 2. Pegar Milho do Silo (Fase 18+)
+        if (
+          game.siloTractor.unlocked && !this.isFull && game.siloTractor.cornStored > 0 &&
+          IsoMath.dist(this.wx, this.wy, game.siloTractor.pickupZone.wx, game.siloTractor.pickupZone.wy) <= game.siloTractor.pickupZone.radius
+        ) {
+          if (this.actionCooldown <= 0) {
+            game.siloTractor.cornStored--;
+            this.addItem('corn');
+            game.spawnFlyingItem(game.siloTractor.wx + 1, game.siloTractor.wy + 1, this.wx, this.wy, 'corn');
+            this.actionCooldown = 0.045;
+            game.sound.playPop();
+          }
+        }
+
+        // 3. Galinheiros (Alimentar milho & Coletar ovos)
+        for (const coop of game.coops) {
+          if (!coop.unlocked) continue;
+          if (
+            this.countType('corn') > 0 && coop.cornStored < coop.maxCorn &&
+            IsoMath.dist(this.wx, this.wy, coop.feedZone.wx, coop.feedZone.wy) <= coop.feedZone.radius
+          ) {
+            if (this.actionCooldown <= 0) {
+              this.removeItem('corn');
+              coop.cornStored++;
+              game.spawnFlyingItem(this.wx, this.wy, coop.wx + 1.7, coop.wy + 2.4, 'corn');
+              this.actionCooldown = 0.045;
+              game.sound.playDrop();
+            }
+          }
+          if (
+            !this.isFull && coop.eggsCount > 0 &&
+            IsoMath.dist(this.wx, this.wy, coop.poolCenter.wx, coop.poolCenter.wy) <= coop.collectRadius
+          ) {
+            if (this.actionCooldown <= 0) {
+              coop.eggsCount--;
+              this.addItem('egg');
+              game.spawnFlyingItem(coop.poolCenter.wx, coop.poolCenter.wy, this.wx, this.wy, 'egg');
+              this.actionCooldown = 0.045;
+              game.sound.playPop();
+            }
+          }
+        }
+
+        // 4. Padaria Artesanal
+        const bk = game.bakery;
+        if (bk.unlocked) {
+          if (IsoMath.dist(this.wx, this.wy, bk.inputZone.wx, bk.inputZone.wy) <= bk.inputZone.radius && this.actionCooldown <= 0) {
+            if (this.countType('corn') > 0 && bk.cornStored < bk.maxIngredients) {
+              this.removeItem('corn'); bk.cornStored++;
+              game.spawnFlyingItem(this.wx, this.wy, bk.wx + 1.2, bk.wy + 1.2, 'corn');
+              this.actionCooldown = 0.05; game.sound.playDrop();
+            } else if (this.countType('egg') > 0 && bk.eggsStored < bk.maxIngredients) {
+              this.removeItem('egg'); bk.eggsStored++;
+              game.spawnFlyingItem(this.wx, this.wy, bk.wx + 1.2, bk.wy + 1.2, 'egg');
+              this.actionCooldown = 0.05; game.sound.playDrop();
+            }
+          }
+          if (!this.isFull && bk.cakesReady > 0 && IsoMath.dist(this.wx, this.wy, bk.outputZone.wx, bk.outputZone.wy) <= bk.outputZone.radius && this.actionCooldown <= 0) {
+            bk.cakesReady--; this.addItem('cake');
+            game.spawnFlyingItem(bk.outputZone.wx, bk.outputZone.wy, this.wx, this.wy, 'cake');
+            this.actionCooldown = 0.05; game.sound.playCraft();
+          }
+        }
+
+        // 5. Curral de Vacas / Leiteria
+        const cb = game.cowBarn;
+        if (cb.unlocked) {
+          if (this.countType('corn') > 0 && cb.cornStored < cb.maxCorn && IsoMath.dist(this.wx, this.wy, cb.feedZone.wx, cb.feedZone.wy) <= cb.feedZone.radius && this.actionCooldown <= 0) {
+            this.removeItem('corn'); cb.cornStored++;
+            game.spawnFlyingItem(this.wx, this.wy, cb.wx + 1.5, cb.wy + 1.4, 'corn');
+            this.actionCooldown = 0.05; game.sound.playDrop();
+          }
+          if (!this.isFull && cb.milkReady > 0 && IsoMath.dist(this.wx, this.wy, cb.outputZone.wx, cb.outputZone.wy) <= cb.outputZone.radius && this.actionCooldown <= 0) {
+            cb.milkReady--; this.addItem('milk');
+            game.spawnFlyingItem(cb.outputZone.wx, cb.outputZone.wy, this.wx, this.wy, 'milk');
+            this.actionCooldown = 0.05; game.sound.playPop();
+          }
+        }
+
+        // 6. Queijaria Gourmet
+        const cf = game.cheeseFactory;
+        if (cf.unlocked) {
+          if (IsoMath.dist(this.wx, this.wy, cf.inputZone.wx, cf.inputZone.wy) <= cf.inputZone.radius && this.actionCooldown <= 0) {
+            if (this.countType('milk') > 0 && cf.milkStored < cf.maxIngredients) {
+              this.removeItem('milk'); cf.milkStored++;
+              game.spawnFlyingItem(this.wx, this.wy, cf.wx + 1.2, cf.wy + 1.2, 'milk');
+              this.actionCooldown = 0.05; game.sound.playDrop();
+            } else if (this.countType('egg') > 0 && cf.eggsStored < cf.maxIngredients) {
+              this.removeItem('egg'); cf.eggsStored++;
+              game.spawnFlyingItem(this.wx, this.wy, cf.wx + 1.2, cf.wy + 1.2, 'egg');
+              this.actionCooldown = 0.05; game.sound.playDrop();
+            }
+          }
+          if (!this.isFull && cf.cheeseReady > 0 && IsoMath.dist(this.wx, this.wy, cf.outputZone.wx, cf.outputZone.wy) <= cf.outputZone.radius && this.actionCooldown <= 0) {
+            cf.cheeseReady--; this.addItem('cheese');
+            game.spawnFlyingItem(cf.outputZone.wx, cf.outputZone.wy, this.wx, this.wy, 'cheese');
+            this.actionCooldown = 0.05; game.sound.playCraft();
+          }
+        }
+
+        // 7. Bancas / Empórios de Venda & Coleta de Dinheiro
+        for (const counter of game.counters) {
+          if (!counter.unlocked) continue;
+          if (IsoMath.dist(this.wx, this.wy, counter.dropZone.wx, counter.dropZone.wy) <= counter.dropZone.radius && this.actionCooldown <= 0) {
+            const sellOrder = ['cheese', 'cake', 'milk', 'egg'];
+            for (const t of sellOrder) {
+              if (this.countType(t) > 0 && counter.stock[t] < counter.maxPerType) {
+                this.removeItem(t);
+                counter.stock[t]++;
+                game.spawnFlyingItem(this.wx, this.wy, counter.wx + 1.8, counter.wy + 0.5, t);
+                this.actionCooldown = 0.045;
+                game.sound.playDrop();
+                break;
+              }
+            }
+          }
+          if (counter.cashStored > 0 && IsoMath.dist(this.wx, this.wy, counter.cashZone.wx, counter.cashZone.wy) <= counter.cashZone.radius) {
+            const got = counter.cashStored;
+            counter.cashStored = 0;
+            game.addMoney(got);
+            game.sound.playCash();
+            game.addFloatingText(this.wx, this.wy, 2.2, `+$${IsoMath.formatMoney(got)}`, '#4ade80', 1.25);
+            game.spawnParticles(counter.cashZone.wx, counter.cashZone.wy, 0.8, '#4ade80', 10);
+          }
+        }
+
+        // 8. Caminhões de Carga
+        for (const truck of game.trucks) {
+          if (!truck.unlocked || truck.truckState !== 'waiting') continue;
+          if (IsoMath.dist(this.wx, this.wy, truck.dropZone.wx, truck.dropZone.wy) <= truck.dropZone.radius && this.actionCooldown <= 0) {
+            const candidates = truck.style === 'blue' ? ['cake', 'egg'] : ['cheese', 'cake', 'milk'];
+            for (const t of candidates) {
+              if (this.countType(t) > 0 && truck.itemsBuffered < 28) {
+                this.removeItem(t);
+                truck.itemsBuffered++;
+                game.spawnFlyingItem(this.wx, this.wy, truck.wx + 1.4, truck.wy + 0.5, t);
+                this.actionCooldown = 0.045;
+                game.sound.playDrop();
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      draw(ctx) {
+        const pos = IsoMath.worldToScreen(this.wx, this.wy);
+        const bob = Math.abs(Math.sin(this.walkCycle)) * 3.2;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+        ctx.beginPath(); ctx.ellipse(pos.x, pos.y, 12.5, 6.8, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Pilha visual limitada a 24 itens (Visual Cap) com balanço suave
+        const order = { corn: 0, egg: 1, milk: 2, cake: 3, cheese: 4 };
+        const sorted = [...this.backpack].sort((a, b) => order[a] - order[b]);
+        const vis = Math.min(24, sorted.length);
+        const backX = -Math.cos(this.facingAngle) * 10;
+
+        for (let i = 0; i < vis; i++) {
+          const sway = (i / Math.max(1, vis)) * this.stackSwayX;
+          IsoRenderer.drawItemIcon(ctx, pos.x + backX + sway, pos.y - 21 - i * 5.2 - bob * 0.45, sorted[i], 0.95);
+        }
+
+        // Jeans + Blusa Rosa
+        ctx.fillStyle = '#2563eb';
+        ctx.fillRect(pos.x - 5.2, pos.y - 17 - bob * 0.3, 4.2, 16);
+        ctx.fillRect(pos.x + 1, pos.y - 17 + bob * 0.3, 4.2, 16);
+
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath(); ctx.roundRect(pos.x - 7.2, pos.y - 33 - bob, 14.4, 17, 5); ctx.fill();
+
+        // Foice
+        ctx.save();
+        ctx.translate(pos.x + 7.5, pos.y - 23 - bob);
+        ctx.rotate(-0.4 + Math.sin(this.scytheSwing * Math.PI) * 2.1);
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(8, -4); ctx.stroke();
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.arc(10, -10, 7.5, 0.2, Math.PI * 1.15); ctx.stroke();
+        ctx.restore();
+
+        // Cabeça e cabelo
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath(); ctx.arc(pos.x, pos.y - 40 - bob, 7.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath(); ctx.arc(pos.x, pos.y - 42 - bob, 8.2, Math.PI * 0.85, Math.PI * 2.15); ctx.fill();
+        ctx.beginPath(); ctx.arc(pos.x - 5.5, pos.y - 41 - bob, 4.2, 0, Math.PI * 2); ctx.fill();
+
+        if (this.isFull) {
+          ctx.font = '800 11px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#7f1d1d';
+          const topY = pos.y - 28 - vis * 5.2;
+          ctx.strokeText('CHEIO!', pos.x, topY);
+          ctx.fillStyle = '#fca5a5';
+          ctx.fillText('CHEIO!', pos.x, topY);
+        }
+        ctx.restore();
+      }
+    }
+
+    /**
+     * Ajudante Autônomo (HelperAI) com Pathfinding A* Real + Watchdog Anti-Travamento
+     * Papéis: 'corn' | 'egg' | 'bakery' | 'milk' | 'logistics'
+     */
+    class HelperAI {
+      constructor(wx, wy, role = 'corn') {
+        this.wx = wx; this.wy = wy;
+        this.role = role;
+        this.baseSpeed = 4.3;
+        this.backpack = [];
+        this.walkCycle = 0;
+        this.actionTimer = 0;
+
+        // Estado do Pathfinding A*
+        this.path = [];
+        this.targetKey = '';
+        this.navVersion = -1;
+
+        // Watchdog anti-travamento (> 1.2s sem avançar 0.15 tiles)
+        this.watchTimer = 0;
+        this.lastWatchX = wx;
+        this.lastWatchY = wy;
+      }
+
+      getCapacity(game) {
+        return 10 + (game.workerCapLevel - 1) * 4;
+      }
+
+      /**
+       * Move o ajudante seguindo waypoints do A* até (tx, ty).
+       * Retorna true quando chega dentro de `arriveRadius`.
+       */
+      navigateTo(tx, ty, arriveRadius, dt, game) {
+        const distToGoal = IsoMath.dist(this.wx, this.wy, tx, ty);
+        if (distToGoal <= arriveRadius) {
+          this.path = [];
+          this.watchTimer = 0;
+          return true;
+        }
+
+        const key = `${Math.round(tx * 2)},${Math.round(ty * 2)}`;
+        if (this.targetKey !== key || this.navVersion !== game.navGrid.version || this.path.length === 0) {
+          this.targetKey = key;
+          this.navVersion = game.navGrid.version;
+          this.path = game.navGrid.findPath(this.wx, this.wy, tx, ty);
+        }
+
+        const speed = this.baseSpeed * game.workerSpeedMultiplier;
+        let remStep = speed * dt;
+
+        while (remStep > 0 && this.path.length > 0) {
+          const wp = this.path[0];
+          const dx = wp.wx - this.wx;
+          const dy = wp.wy - this.wy;
+          const d = Math.hypot(dx, dy);
+
+          if (d <= remStep) {
+            this.wx = wp.wx;
+            this.wy = wp.wy;
+            remStep -= d;
+            this.path.shift();
+          } else {
+            this.wx += (dx / d) * remStep;
+            this.wy += (dy / d) * remStep;
+            remStep = 0;
+          }
+          this.walkCycle += dt * 13;
+        }
+
+        // Watchdog anti-travamento
+        this.watchTimer += dt;
+        if (this.watchTimer >= 1.2) {
+          const moved = IsoMath.dist(this.wx, this.wy, this.lastWatchX, this.lastWatchY);
+          this.lastWatchX = this.wx;
+          this.lastWatchY = this.wy;
+          this.watchTimer = 0;
+          if (moved < 0.15) {
+            // Micro-desvio para célula livre mais próxima e recálculo A*
+            const g = game.navGrid.toGrid(this.wx, this.wy);
+            const safe = game.navGrid.findNearestWalkable(g.gx, g.gy);
+            const wSafe = game.navGrid.toWorld(safe.gx, safe.gy);
+            this.wx = wSafe.wx;
+            this.wy = wSafe.wy;
+            this.path = game.navGrid.findPath(this.wx, this.wy, tx, ty);
+          }
+        }
+
+        return IsoMath.dist(this.wx, this.wy, tx, ty) <= arriveRadius;
+      }
+
+      /**
+       * Encontra a estação que mais precisa de milho (ordenada por menor % de estoque)
+       */
+      getMostNeedyCornTarget(game) {
+        const list = [];
+        for (const c of game.coops) {
+          if (c.unlocked && c.cornStored < c.maxCorn) {
+            list.push({ type: 'coop', obj: c, pct: c.cornStored / c.maxCorn, pt: c.feedInteract, rad: c.feedZone.radius });
+          }
+        }
+        if (game.cowBarn.unlocked && game.cowBarn.cornStored < game.cowBarn.maxCorn) {
+          list.push({ type: 'cow', obj: game.cowBarn, pct: game.cowBarn.cornStored / game.cowBarn.maxCorn, pt: game.cowBarn.feedInteract, rad: game.cowBarn.feedZone.radius });
+        }
+        if (game.bakery.unlocked && game.bakery.cornStored < game.bakery.maxIngredients) {
+          list.push({ type: 'bakery', obj: game.bakery, pct: game.bakery.cornStored / game.bakery.maxIngredients, pt: game.bakery.inputInteract, rad: game.bakery.inputZone.radius });
+        }
+        list.sort((a, b) => a.pct - b.pct);
+        return list[0] || null;
+      }
+
+      update(dt, game) {
+        this.actionTimer = Math.max(0, this.actionTimer - dt);
+        const cap = this.getCapacity(game);
+
+        // ---------------- PAPEL 1: COLETOR DE MILHO INTELIGENTE ----------------
+        if (this.role === 'corn') {
+          const needy = this.getMostNeedyCornTarget(game);
+          const urgentDelivery = needy && needy.pct < 0.25 && this.backpack.length >= 4;
+          const shouldDeliver = needy && (this.backpack.length >= cap || urgentDelivery);
+
+          if (!shouldDeliver && this.backpack.length < cap) {
+            // Se o Silo tiver milho, pode pegar direto lá se estiver perto
+            if (game.siloTractor.unlocked && game.siloTractor.cornStored >= 3) {
+              const p = game.siloTractor.pickupInteract;
+              if (this.navigateTo(p.wx, p.wy, 1.5, dt, game) && this.actionTimer <= 0) {
+                game.siloTractor.cornStored--;
+                this.backpack.push('corn');
+                this.actionTimer = 0.04;
+              }
+              return;
+            }
+
+            // Procura o pé de milho maduro mais próximo
+            let best = null; let bestD = Infinity;
+            for (const s of game.cornField.stalks) {
+              if (s.isRipe) {
+                const d = IsoMath.dist(this.wx, this.wy, s.wx, s.wy);
+                if (d < bestD) { bestD = d; best = s; }
+              }
+            }
+            if (best) {
+              if (this.navigateTo(best.wx, best.wy, 1.0, dt, game)) {
+                if (best.harvest()) {
+                  this.backpack.push('corn');
+                  game.spawnParticles(best.wx, best.wy, 0.5, '#facc15', 3);
+                }
+              }
+              return;
+            }
+          }
+
+          // Entrega rápida no cocho com raio generoso (zero enrosco!)
+          if (this.backpack.length > 0 && needy) {
+            if (this.navigateTo(needy.pt.wx, needy.pt.wy, needy.rad, dt, game) && this.actionTimer <= 0) {
+              this.backpack.pop();
+              needy.obj.cornStored++;
+              game.spawnFlyingItem(this.wx, this.wy, needy.obj.wx + 1.5, needy.obj.wy + 1.5, 'corn');
+              this.actionTimer = 0.04;
+            }
+          }
+          return;
+        }
+
+        // ---------------- PAPEL 2: COLETOR DE OVOS ----------------
+        if (this.role === 'egg') {
+          if (this.backpack.length < cap) {
+            const richCoop = game.coops
+              .filter(c => c.unlocked && c.eggsCount > 0)
+              .sort((a, b) => b.eggsCount - a.eggsCount)[0];
+            if (richCoop) {
+              if (this.navigateTo(richCoop.poolInteract.wx, richCoop.poolInteract.wy, richCoop.collectRadius, dt, game) && this.actionTimer <= 0) {
+                if (richCoop.eggsCount > 0) {
+                  richCoop.eggsCount--;
+                  this.backpack.push('egg');
+                  this.actionTimer = 0.045;
+                }
+              }
+              return;
+            }
+          }
+
+          if (this.backpack.length > 0) {
+            // Prioridade: Bancas -> Padaria/Queijaria -> Caminhão Azul
+            const targetCounter = game.counters
+              .filter(c => c.unlocked && c.stock.egg < c.maxPerType)
+              .sort((a, b) => a.stock.egg - b.stock.egg)[0];
+
+            if (targetCounter && targetCounter.stock.egg < 12) {
+              if (this.navigateTo(targetCounter.dropInteract.wx, targetCounter.dropInteract.wy, targetCounter.dropZone.radius, dt, game) && this.actionTimer <= 0) {
+                this.backpack.pop(); targetCounter.stock.egg++;
+                game.spawnFlyingItem(this.wx, this.wy, targetCounter.wx + 1.5, targetCounter.wy + 0.5, 'egg');
+                this.actionTimer = 0.045;
+              }
+            } else if (game.bakery.unlocked && game.bakery.eggsStored < game.bakery.maxIngredients - 4) {
+              const p = game.bakery.inputInteract;
+              if (this.navigateTo(p.wx, p.wy, game.bakery.inputZone.radius, dt, game) && this.actionTimer <= 0) {
+                this.backpack.pop(); game.bakery.eggsStored++;
+                this.actionTimer = 0.045;
+              }
+            } else if (game.cheeseFactory.unlocked && game.cheeseFactory.eggsStored < game.cheeseFactory.maxIngredients - 4) {
+              const p = game.cheeseFactory.inputInteract;
+              if (this.navigateTo(p.wx, p.wy, game.cheeseFactory.inputZone.radius, dt, game) && this.actionTimer <= 0) {
+                this.backpack.pop(); game.cheeseFactory.eggsStored++;
+                this.actionTimer = 0.045;
+              }
+            } else if (game.truckBlue.unlocked && game.truckBlue.truckState === 'waiting' && game.truckBlue.itemsBuffered < 16) {
+              const p = game.truckBlue.dropInteract;
+              if (this.navigateTo(p.wx, p.wy, game.truckBlue.dropZone.radius, dt, game) && this.actionTimer <= 0) {
+                this.backpack.pop(); game.truckBlue.itemsBuffered++;
+                this.actionTimer = 0.045;
+              }
+            } else if (targetCounter) {
+              if (this.navigateTo(targetCounter.dropInteract.wx, targetCounter.dropInteract.wy, targetCounter.dropZone.radius, dt, game) && this.actionTimer <= 0) {
+                this.backpack.pop(); targetCounter.stock.egg++;
+                this.actionTimer = 0.045;
+              }
+            }
+          }
+          return;
+        }
+
+        // ---------------- PAPEL 3: PADEIRO (BOLOS -> BANCAS / CAMINHÕES) ----------------
+        if (this.role === 'bakery') {
+          if (!game.bakery.unlocked) return;
+          if (this.backpack.length < cap && game.bakery.cakesReady > 0) {
+            const p = game.bakery.outputInteract;
+            if (this.navigateTo(p.wx, p.wy, game.bakery.outputZone.radius, dt, game) && this.actionTimer <= 0) {
+              game.bakery.cakesReady--;
+              this.backpack.push('cake');
+              this.actionTimer = 0.05;
+            }
+            return;
+          }
+          if (this.backpack.length > 0) {
+            const targetCounter = game.counters
+              .filter(c => c.unlocked && c.stock.cake < c.maxPerType)
+              .sort((a, b) => a.stock.cake - b.stock.cake)[0];
+            if (targetCounter) {
+              if (this.navigateTo(targetCounter.dropInteract.wx, targetCounter.dropInteract.wy, targetCounter.dropZone.radius, dt, game) && this.actionTimer <= 0) {
+                this.backpack.pop(); targetCounter.stock.cake++;
+                this.actionTimer = 0.05;
+              }
+            } else if (game.truckGold.unlocked && game.truckGold.truckState === 'waiting') {
+              const p = game.truckGold.dropInteract;
+              if (this.navigateTo(p.wx, p.wy, game.truckGold.dropZone.radius, dt, game) && this.actionTimer <= 0) {
+                this.backpack.pop(); game.truckGold.itemsBuffered++;
+                this.actionTimer = 0.05;
+              }
+            }
+          }
+          return;
+        }
+
+        // ---------------- PAPEL 4: LEITEIRO (LEITE -> QUEIJARIA / BANCAS) ----------------
+        if (this.role === 'milk') {
+          if (!game.cowBarn.unlocked) return;
+          if (this.backpack.length < cap && game.cowBarn.milkReady > 0) {
+            const p = game.cowBarn.outputInteract;
+            if (this.navigateTo(p.wx, p.wy, game.cowBarn.outputZone.radius, dt, game) && this.actionTimer <= 0) {
+              game.cowBarn.milkReady--;
+              this.backpack.push('milk');
+              this.actionTimer = 0.05;
+            }
+            return;
+          }
+          if (this.backpack.length > 0) {
+            if (game.cheeseFactory.unlocked && game.cheeseFactory.milkStored < game.cheeseFactory.maxIngredients - 4) {
+              const p = game.cheeseFactory.inputInteract;
+              if (this.navigateTo(p.wx, p.wy, game.cheeseFactory.inputZone.radius, dt, game) && this.actionTimer <= 0) {
+                this.backpack.pop(); game.cheeseFactory.milkStored++;
+                this.actionTimer = 0.05;
+              }
+            } else {
+              const targetCounter = game.counters
+                .filter(c => c.unlocked && c.stock.milk < c.maxPerType)
+                .sort((a, b) => a.stock.milk - b.stock.milk)[0];
+              if (targetCounter) {
+                if (this.navigateTo(targetCounter.dropInteract.wx, targetCounter.dropInteract.wy, targetCounter.dropZone.radius, dt, game) && this.actionTimer <= 0) {
+                  this.backpack.pop(); targetCounter.stock.milk++;
+                  this.actionTimer = 0.05;
+                }
+              }
+            }
+          }
+          return;
+        }
+
+        // ---------------- PAPEL 5: LOGÍSTICA GOURMET (QUEIJOS & CAMINHÃO BAÚ) ----------------
+        if (this.role === 'logistics') {
+          if (this.backpack.length < cap) {
+            if (game.cheeseFactory.unlocked && game.cheeseFactory.cheeseReady > 0) {
+              const p = game.cheeseFactory.outputInteract;
+              if (this.navigateTo(p.wx, p.wy, game.cheeseFactory.outputZone.radius, dt, game) && this.actionTimer <= 0) {
+                game.cheeseFactory.cheeseReady--;
+                this.backpack.push('cheese');
+                this.actionTimer = 0.05;
+              }
+              return;
+            }
+            if (game.bakery.unlocked && game.bakery.cakesReady > 0) {
+              const p = game.bakery.outputInteract;
+              if (this.navigateTo(p.wx, p.wy, game.bakery.outputZone.radius, dt, game) && this.actionTimer <= 0) {
+                game.bakery.cakesReady--;
+                this.backpack.push('cake');
+                this.actionTimer = 0.05;
+              }
+              return;
+            }
+          }
+          if (this.backpack.length > 0) {
+            const topItem = this.backpack[this.backpack.length - 1];
+            if (game.truckGold.unlocked && game.truckGold.truckState === 'waiting' && game.truckGold.itemsBuffered < 16) {
+              const p = game.truckGold.dropInteract;
+              if (this.navigateTo(p.wx, p.wy, game.truckGold.dropZone.radius, dt, game) && this.actionTimer <= 0) {
+                this.backpack.pop(); game.truckGold.itemsBuffered++;
+                this.actionTimer = 0.05;
+              }
+            } else {
+              const targetCounter = game.counters
+                .filter(c => c.unlocked && c.stock[topItem] < c.maxPerType)
+                .sort((a, b) => a.stock[topItem] - b.stock[topItem])[0];
+              if (targetCounter) {
+                if (this.navigateTo(targetCounter.dropInteract.wx, targetCounter.dropInteract.wy, targetCounter.dropZone.radius, dt, game) && this.actionTimer <= 0) {
+                  this.backpack.pop(); targetCounter.stock[topItem]++;
+                  this.actionTimer = 0.05;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      draw(ctx) {
+        const pos = IsoMath.worldToScreen(this.wx, this.wy);
+        const bob = Math.abs(Math.sin(this.walkCycle)) * 2.6;
+        const colors = {
+          corn: ['#22c55e', '#15803d'],
+          egg: ['#0ea5e9', '#0369a1'],
+          bakery: ['#f97316', '#9a3412'],
+          milk: ['#38bdf8', '#1e40af'],
+          logistics: ['#a855f7', '#6b21a8']
+        };
+        const [shirt, pants] = colors[this.role] || colors.corn;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        ctx.beginPath(); ctx.ellipse(pos.x, pos.y, 10.5, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+
+        const vis = Math.min(18, this.backpack.length);
+        for (let i = 0; i < vis; i++) {
+          IsoRenderer.drawItemIcon(ctx, pos.x - 8, pos.y - 20 - i * 5.2, this.backpack[i], 0.9);
+        }
+
+        ctx.fillStyle = pants;
+        ctx.fillRect(pos.x - 4.8, pos.y - 15, 3.8, 14);
+        ctx.fillRect(pos.x + 1, pos.y - 15, 3.8, 14);
+
+        ctx.fillStyle = shirt;
+        ctx.beginPath(); ctx.roundRect(pos.x - 6.8, pos.y - 30 - bob, 13.6, 16, 5); ctx.fill();
+
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath(); ctx.arc(pos.x, pos.y - 37 - bob, 7, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(pos.x, pos.y - 40 - bob, 7.4, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.fillRect(pos.x - 2, pos.y - 41 - bob, 10, 2.8);
+        ctx.restore();
+      }
+    }
+
+    // ============================================================================
+    // 8. CONTROLADOR DE ENTRADA (TECLADO + JOYSTICK VIRTUAL)
+    // ============================================================================
+    class InputController {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.keys = new Set();
+        this.joystick = { active: false, originX: 0, originY: 0, currX: 0, currY: 0, maxRadius: 50 };
+        this.bindEvents();
+      }
+
+      bindEvents() {
+        window.addEventListener('keydown', (e) => this.keys.add(e.key.toLowerCase()));
+        window.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()));
+
+        const startDrag = (x, y) => {
+          this.joystick.active = true;
+          this.joystick.originX = x; this.joystick.originY = y;
+          this.joystick.currX = x; this.joystick.currY = y;
+        };
+        const moveDrag = (x, y) => {
+          if (!this.joystick.active) return;
+          this.joystick.currX = x; this.joystick.currY = y;
+        };
+        const endDrag = () => { this.joystick.active = false; };
+
+        this.canvas.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+        window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+        window.addEventListener('mouseup', endDrag);
+
+        this.canvas.addEventListener('touchstart', (e) => {
+          if (e.touches.length > 0) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+          if (this.joystick.active && e.touches.length > 0) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+        window.addEventListener('touchend', endDrag);
+        window.addEventListener('touchcancel', endDrag);
+      }
+
+      getWorldMovementVector() {
+        let sx = 0, sy = 0;
+        if (this.keys.has('w') || this.keys.has('arrowup')) sy -= 1;
+        if (this.keys.has('s') || this.keys.has('arrowdown')) sy += 1;
+        if (this.keys.has('a') || this.keys.has('arrowleft')) sx -= 1;
+        if (this.keys.has('d') || this.keys.has('arrowright')) sx += 1;
+
+        if (this.joystick.active) {
+          const dx = this.joystick.currX - this.joystick.originX;
+          const dy = this.joystick.currY - this.joystick.originY;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 8) { sx = dx / dist; sy = dy / dist; }
+        }
+        if (sx === 0 && sy === 0) return { x: 0, y: 0 };
+
+        const len = Math.hypot(sx, sy);
+        sx /= len; sy /= len;
+        const wx = sx + sy * 1.45;
+        const wy = sy * 1.45 - sx;
+        const wLen = Math.hypot(wx, wy);
+        return { x: wx / wLen, y: wy / wLen };
+      }
+
+      drawJoystick(ctx) {
+        if (!this.joystick.active) return;
+        const { originX, originY, currX, currY, maxRadius } = this.joystick;
+        const dx = currX - originX; const dy = currY - originY;
+        const dist = Math.min(Math.hypot(dx, dy), maxRadius);
+        const angle = Math.atan2(dy, dx);
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(originX, originY, maxRadius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+        ctx.strokeStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(originX + Math.cos(angle) * dist, originY + Math.sin(angle) * dist, 19, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // ============================================================================
+    // 9. ENGINE PRINCIPAL DO JOGO (20+ FASES, GESTÃO, AUTO-SAVE v3)
+    // ============================================================================
+    const PHASE_CONFIGS = [
+      { phase: 1,  goal: 80,      title: 'FAZENDA INICIAL',      desc: 'Colha milho, alimente o galinheiro e venda ovos!' },
+      { phase: 2,  goal: 200,     title: 'MELHORIAS ABERTAS',    desc: 'Abra o painel ⬆️ para evoluir mochila e fazenda!' },
+      { phase: 3,  goal: 450,     title: 'PRIMEIRA EQUIPE IA',   desc: 'Contrate Ajudantes de Milho e Ovos sem travamentos!' },
+      { phase: 4,  goal: 950,     title: 'CAMINHÃO EXPRESSO',    desc: 'Desbloqueie o Caminhão Azul na estrada Sul-Oeste!' },
+      { phase: 5,  goal: 1800,    title: 'CAIXA AUTOMÁTICO',     desc: 'Automatize o caixa da Banca 1 no painel ⬆️!' },
+      { phase: 6,  goal: 3200,    title: 'GALINHEIRO 2',         desc: 'Expanda para o Norte e libere o 2º Galinheiro!' },
+      { phase: 7,  goal: 5500,    title: 'PADARIA ARTESANAL',    desc: 'Produza Bolos Dourados a Leste (Milho + Ovos)!' },
+      { phase: 8,  goal: 9200,    title: 'EQUIPE TURBINADA',     desc: 'Contrate Padeiro IA e evolua a velocidade da equipe!' },
+      { phase: 9,  goal: 15000,   title: 'CLIENTES VIP',         desc: 'Libere Clientes VIP Dourados pagando 2.5x mais!' },
+      { phase: 10, goal: 24000,   title: 'CURRAL DE VACAS',      desc: 'Desbloqueie a Leiteria para produzir Leite Fresco!' },
+      { phase: 11, goal: 38000,   title: 'ROTA DO LEITE',        desc: 'Contrate o Leiteiro IA para abastecer sua fazenda!' },
+      { phase: 12, goal: 60000,   title: 'QUEIJARIA GOURMET',    desc: 'Transforme Leite + Ovos em Queijos de alto valor!' },
+      { phase: 13, goal: 95000,   title: 'MESTRES ARTESÃOS',     desc: 'Evolua Padaria e Queijaria no painel de Gestão!' },
+      { phase: 14, goal: 145000,  title: 'EMPÓRIO / BANCA 2',    desc: 'Abra a 2ª Banca de Vendas com fila dupla de clientes!' },
+      { phase: 15, goal: 220000,  title: 'LOGÍSTICA AVANÇADA',   desc: 'Contrate Agentes de Logística para Queijos e Bolos!' },
+      { phase: 16, goal: 340000,  title: 'CAMINHÃO BAÚ GIGANTE', desc: 'Desbloqueie a 2ª doca para cargas de alto luxo!' },
+      { phase: 17, goal: 520000,  title: 'MEGA PRODUÇÃO',        desc: 'Aumente o nível das suas estações para lucros recordes!' },
+      { phase: 18, goal: 780000,  title: 'TRATOR COLHEITADEIRA', desc: 'Desbloqueie o Trator 2.5D + Silo Central autônomo!' },
+      { phase: 19, goal: 1200000, title: 'MAGNATA RURAL',        desc: 'Quase no Império! Evolua toda a cadeia produtiva!' },
+      { phase: 20, goal: 1850000, title: 'IMPÉRIO TOWNSHIP',     desc: 'Modo Império Infinito: evolua estações até Nv.25+!' }
+    ];
+
+    class FarmTycoonGame {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.sound = new SoundFX();
+        this.input = new InputController(canvas);
+        this.saveKey = 'township_tycoon_v3';
+
+        this.lastTime = performance.now();
+        this.elapsedTime = 0;
+        this.saveTimer = 0;
+        this.badgeTimer = 0;
+
+        this.zoomLevels = [0.95, 1.22, 0.68];
+        this.zoomIndex = 0;
+        this.currentZoom = 0.95;
+        this.activeTab = 'player';
+
+        this.navGrid = new NavGrid(-8, 22, -8, 13);
+
+        this.initWorldState();
+        this.loadGame();
+        this.bindUI();
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      }
+
+      initWorldState() {
+        this.money = 0;
+        this.totalEarned = 0;
+        this.phase = 1;
+        this.phaseStartEarned = 0;
+        this.phaseGoal = PHASE_CONFIGS[0].goal;
+        this.profitMultiplier = 1.0;
+
+        // Níveis de upgrades globais
+        this.speedLevel = 1;
+        this.bagLevel = 1;
+        this.profitLevel = 1;
+        this.workerSpeedLevel = 1;
+        this.workerCapLevel = 1;
+
+        this.particles = [];
+        this.floatingTexts = [];
+        this.flyingItems = [];
+        this.workers = [];
+
+        // Estações com zoneamento amplo e sem sobreposição
+        this.cornField = new CornField(2.5, 7.5);
+        this.coop1 = new ChickenCoop(7.5, 0.0, true, 1);
+        this.coop2 = new ChickenCoop(7.5, -5.2, false, 2);
+        this.coops = [this.coop1, this.coop2];
+
+        this.bakery = new BakeryStation(15.0, 0.5);
+        this.cowBarn = new CowBarn(15.0, -5.2);
+        this.cheeseFactory = new CheeseFactory(15.0, 5.8);
+        this.siloTractor = new SiloTractor(2.4, -4.8);
+
+        this.counter1 = new CounterStation(4.5, 11.4, true, 1);
+        this.counter2 = new CounterStation(10.0, 11.4, false, 2);
+        this.counters = [this.counter1, this.counter2];
+
+        this.truckBlue = new TruckStation(-0.5, 11.4, 'blue');
+        this.truckGold = new TruckStation(15.2, 11.4, 'gold');
+        this.trucks = [this.truckBlue, this.truckGold];
+
+        // Jogador inicia na praça central livre
+        this.player = new Player(6.2, 7.6);
+        const startScreen = IsoMath.worldToScreen(this.player.wx, this.player.wy);
+        this.camX = startScreen.x;
+        this.camY = startScreen.y;
+
+        // Pads de desbloqueio posicionados APENAS na borda de cada futura construção (nunca no corredor!)
+        this.unlockPads = [
+          new UnlockPad({
+            id: 'unlock_truck_blue', wx: 0.9, wy: 10.2, cost: 350, icon: '🚚', label: 'CAMINHÃO AZUL', minPhase: 4,
+            onUnlock: (g) => { g.truckBlue.unlocked = true; }
+          }),
+          new UnlockPad({
+            id: 'unlock_coop2', wx: 9.2, wy: -1.8, cost: 1100, icon: '🏠', label: 'GALINHEIRO 2', minPhase: 6,
+            onUnlock: (g) => { g.coop2.unlocked = true; g.coop2.cornStored = 10; g.coop2.eggsCount = 8; }
+          }),
+          new UnlockPad({
+            id: 'unlock_bakery', wx: 13.8, wy: 1.8, cost: 2400, icon: '🎂', label: 'PADARIA', minPhase: 7,
+            onUnlock: (g) => { g.bakery.unlocked = true; g.bakery.cornStored = 6; g.bakery.eggsStored = 6; }
+          }),
+          new UnlockPad({
+            id: 'unlock_cowbarn', wx: 13.8, wy: -3.5, cost: 8500, icon: '🐄', label: 'LEITERIA', minPhase: 10,
+            onUnlock: (g) => { g.cowBarn.unlocked = true; g.cowBarn.cornStored = 8; g.cowBarn.milkReady = 4; }
+          }),
+          new UnlockPad({
+            id: 'unlock_cheese', wx: 13.8, wy: 7.2, cost: 22000, icon: '🧀', label: 'QUEIJARIA', minPhase: 12,
+            onUnlock: (g) => { g.cheeseFactory.unlocked = true; g.cheeseFactory.milkStored = 5; g.cheeseFactory.eggsStored = 5; }
+          }),
+          new UnlockPad({
+            id: 'unlock_counter2', wx: 11.8, wy: 10.2, cost: 48000, icon: '🏪', label: 'EMPÓRIO 2', minPhase: 14,
+            onUnlock: (g) => {
+              g.counter2.unlocked = true;
+              for (let i = 0; i < 4; i++) g.counter2.enqueueCustomer(true, g.counter2.getAvailableTypes(g));
+            }
+          }),
+          new UnlockPad({
+            id: 'unlock_truck_gold', wx: 16.6, wy: 10.2, cost: 115000, icon: '🚛', label: 'CAMINHÃO BAÚ', minPhase: 16,
+            onUnlock: (g) => { g.truckGold.unlocked = true; }
+          }),
+          new UnlockPad({
+            id: 'unlock_tractor', wx: 3.4, wy: -2.0, cost: 280000, icon: '🚜', label: 'TRATOR & SILO', minPhase: 18,
+            onUnlock: (g) => { g.siloTractor.unlocked = true; g.siloTractor.cornStored = 20; }
+          })
+        ];
+
+        // Decoração externa fixa (árvores e arbustos fora da cerca)
+        this.trees = [
+          { wx: -8.5, wy: -3.5, s: 1.1 }, { wx: -8.2, wy: 2.0, s: 1.0 }, { wx: -8.6, wy: 8.5, s: 1.15 },
+          { wx: -2.0, wy: -8.2, s: 1.05 }, { wx: 4.5, wy: -8.4, s: 1.2 }, { wx: 11.5, wy: -8.3, s: 1.0 },
+          { wx: 18.5, wy: -8.0, s: 1.15 }, { wx: 21.8, wy: -2.5, s: 1.1 }, { wx: 21.5, wy: 4.0, s: 1.2 },
+          { wx: 21.8, wy: 9.5, s: 1.0 }
+        ];
+
+        this.cornField.rebuildStalks();
+        this.rebuildNavigation();
+        this.updateHUD();
+      }
+
+      get workerSpeedMultiplier() { return 1 + (this.workerSpeedLevel - 1) * 0.22; }
+
+      updateFarmBounds() {
+        const cb = this.cornField.getBounds();
+        const minX = Math.min(-3.2, Math.floor(cb.x1 - 1.2));
+        const minY = (this.phase >= 6 || this.coop2.unlocked || this.cowBarn.unlocked || this.siloTractor.unlocked)
+          ? Math.min(-6.8, Math.floor(cb.y1 - 1.2))
+          : Math.min(-1.4, Math.floor(cb.y1 - 1.2));
+        const maxX = (this.phase >= 7 || this.bakery.unlocked || this.cowBarn.unlocked || this.cheeseFactory.unlocked || this.truckGold.unlocked)
+          ? 20.0 : 14.2;
+        const maxY = 12.6;
+        this.farmBounds = { minX, maxX, minY, maxY };
+      }
+
+      getActiveSolidRects() {
+        const rects = [];
+        for (const c of this.coops) if (c.unlocked) rects.push(c.solidRect);
+        for (const c of this.counters) if (c.unlocked) rects.push(c.solidRect);
+        for (const t of this.trucks) if (t.unlocked) rects.push(t.solidRect);
+        if (this.bakery.unlocked) rects.push(this.bakery.solidRect);
+        if (this.cowBarn.unlocked) rects.push(this.cowBarn.solidRect);
+        if (this.cheeseFactory.unlocked) rects.push(this.cheeseFactory.solidRect);
+        if (this.siloTractor.unlocked) rects.push(this.siloTractor.solidRect);
+        return rects;
+      }
+
+      rebuildNavigation() {
+        this.updateFarmBounds();
+        this.navGrid.rebuild(this.getActiveSolidRects(), this.farmBounds);
+      }
+
+      moveWithCollision(x, y, dx, dy, radius) {
+        const b = this.farmBounds;
+        const rects = this.getActiveSolidRects();
+
+        let nx = IsoMath.clamp(x + dx, b.minX + radius + 0.25, b.maxX - radius - 0.25);
+        for (const r of rects) {
+          if (nx + radius > r.x1 && nx - radius < r.x2 && y + radius > r.y1 && y - radius < r.y2) {
+            if (dx > 0) nx = r.x1 - radius - 0.01;
+            else if (dx < 0) nx = r.x2 + radius + 0.01;
+          }
+        }
+
+        let ny = IsoMath.clamp(y + dy, b.minY + radius + 0.25, b.maxY - radius - 0.25);
+        for (const r of rects) {
+          if (nx + radius > r.x1 && nx - radius < r.x2 && ny + radius > r.y1 && ny - radius < r.y2) {
+            if (dy > 0) ny = r.y1 - radius - 0.01;
+            else if (dy < 0) ny = r.y2 + radius + 0.01;
+          }
+        }
+        return { x: nx, y: ny };
+      }
+
+      // ================= CATÁLOGO DO PAINEL DE GESTÃO (⬆️) =================
+      getUpgradeCatalog() {
+        const countRole = (r) => this.workers.filter(w => w.role === r).length;
+
+        return {
+          player: [
+            {
+              id: 'up_bag', icon: '🎒', title: 'Mochila Maior', lvl: this.bagLevel, max: 25,
+              desc: `Capacidade atual: ${this.player.maxCapacity} itens (+6 por nível)`,
+              cost: Math.round(45 * Math.pow(1.62, this.bagLevel - 1)), minPhase: 1,
+              buy: () => { this.bagLevel++; this.player.maxCapacity += 6; }
+            },
+            {
+              id: 'up_speed', icon: '👟', title: 'Velocidade & Foice', lvl: this.speedLevel, max: 12,
+              desc: `Anda mais rápido e colhe milho em área maior`,
+              cost: Math.round(65 * Math.pow(1.72, this.speedLevel - 1)), minPhase: 2,
+              buy: () => { this.speedLevel++; this.player.speed += 0.42; this.player.harvestRadius += 0.12; }
+            },
+            {
+              id: 'up_profit', icon: '💎', title: 'Qualidade Gourmet', lvl: this.profitLevel, max: 25,
+              desc: `Lucro global +20% em todas as vendas e caminhões`,
+              cost: Math.round(180 * Math.pow(1.85, this.profitLevel - 1)), minPhase: 3,
+              buy: () => { this.profitLevel++; this.recalcProfitMultiplier(); }
+            },
+            {
+              id: 'up_cashier1', icon: '💰', title: 'Caixa Auto (Banca 1)', lvl: this.counter1.hasCashier ? 1 : 0, max: 1,
+              desc: `Recebe o dinheiro da Banca 1 automaticamente`,
+              cost: 520, minPhase: 5,
+              buy: () => { this.counter1.hasCashier = true; }
+            },
+            {
+              id: 'up_vip', icon: '👑', title: 'Clientes VIP Dourados', lvl: this.counter1.vipEnabled ? 1 : 0, max: 1,
+              desc: `Clientes VIP com coroa pagam 2.5x mais nas bancas!`,
+              cost: 4200, minPhase: 9,
+              buy: () => { this.counter1.vipEnabled = true; this.counter2.vipEnabled = true; }
+            }
+          ],
+          workers: [
+            {
+              id: 'hire_corn', icon: '👨‍🌾', title: 'Coletor de Milho IA', lvl: countRole('corn'), max: 4,
+              desc: `Colhe milho com A* e prioriza galinheiros/curral vazios`,
+              cost: Math.round(130 * Math.pow(2.4, countRole('corn'))), minPhase: 3,
+              buy: () => { this.workers.push(new HelperAI(5.0, 6.5, 'corn')); }
+            },
+            {
+              id: 'hire_egg', icon: '🧑‍🍳', title: 'Coletor de Ovos IA', lvl: countRole('egg'), max: 4,
+              desc: `Leva ovos das piscinas para Bancas, Padaria e Caminhão`,
+              cost: Math.round(160 * Math.pow(2.4, countRole('egg'))), minPhase: 3,
+              buy: () => { this.workers.push(new HelperAI(6.8, 6.5, 'egg')); }
+            },
+            {
+              id: 'hire_bakery', icon: '👩‍🍳', title: 'Padeiro IA', lvl: countRole('bakery'), max: 2,
+              desc: `Entrega Bolos Dourados da Padaria nas Bancas/Caminhão`,
+              cost: Math.round(2800 * Math.pow(2.8, countRole('bakery'))), minPhase: 7,
+              requires: this.bakery.unlocked, reqText: 'Desbloqueie a Padaria',
+              buy: () => { this.workers.push(new HelperAI(13.0, 3.0, 'bakery')); }
+            },
+            {
+              id: 'hire_milk', icon: '🤠', title: 'Leiteiro IA', lvl: countRole('milk'), max: 2,
+              desc: `Leva Leite do Curral para a Queijaria e Bancas`,
+              cost: Math.round(10500 * Math.pow(2.8, countRole('milk'))), minPhase: 10,
+              requires: this.cowBarn.unlocked, reqText: 'Desbloqueie a Leiteria',
+              buy: () => { this.workers.push(new HelperAI(13.0, -2.5, 'milk')); }
+            },
+            {
+              id: 'hire_log', icon: '🚀', title: 'Logística Gourmet IA', lvl: countRole('logistics'), max: 3,
+              desc: `Transporta Queijos e Bolos para Bancas e Caminhão Baú`,
+              cost: Math.round(28000 * Math.pow(2.6, countRole('logistics'))), minPhase: 12,
+              requires: this.cheeseFactory.unlocked, reqText: 'Desbloqueie a Queijaria',
+              buy: () => { this.workers.push(new HelperAI(13.0, 8.0, 'logistics')); }
+            },
+            {
+              id: 'up_w_speed', icon: '⚡', title: 'Turbo da Equipe IA', lvl: this.workerSpeedLevel, max: 15,
+              desc: `Velocidade de todos os ajudantes: ${Math.round(this.workerSpeedMultiplier * 100)}%`,
+              cost: Math.round(320 * Math.pow(1.85, this.workerSpeedLevel - 1)), minPhase: 4,
+              buy: () => { this.workerSpeedLevel++; }
+            },
+            {
+              id: 'up_w_cap', icon: '📦', title: 'Carga da Equipe IA', lvl: this.workerCapLevel, max: 15,
+              desc: `Cada ajudante carrega ${10 + (this.workerCapLevel - 1) * 4} itens por viagem (+4)`,
+              cost: Math.round(280 * Math.pow(1.85, this.workerCapLevel - 1)), minPhase: 4,
+              buy: () => { this.workerCapLevel++; }
+            }
+          ],
+          stations: [
+            {
+              id: 'st_corn', icon: '🌽', title: 'Milharal', lvl: this.cornField.level, max: 25,
+              desc: `Expande pés de milho (para Oeste) e acelera brotação`,
+              cost: Math.round(85 * Math.pow(1.75, this.cornField.level - 1)), minPhase: 2,
+              buy: () => { this.cornField.upgrade(); this.rebuildNavigation(); }
+            },
+            {
+              id: 'st_coops', icon: '🐔', title: 'Galinheiros (1 & 2)', lvl: this.coop1.level, max: 25,
+              desc: `Mais galinhas, postura acelerada e maior estoque`,
+              cost: Math.round(110 * Math.pow(1.78, this.coop1.level - 1)), minPhase: 2,
+              buy: () => { this.coop1.upgrade(); this.coop2.upgrade(); }
+            },
+            {
+              id: 'st_counters', icon: '🛒', title: 'Bancas de Venda', lvl: this.counter1.level, max: 25,
+              desc: `+25% no preço de venda nas bancas e maior vitrine`,
+              cost: Math.round(160 * Math.pow(1.82, this.counter1.level - 1)), minPhase: 3,
+              buy: () => { this.counter1.upgrade(); this.counter2.upgrade(); }
+            },
+            {
+              id: 'st_bakery', icon: '🎂', title: 'Padaria Artesanal', lvl: this.bakery.level, max: 25,
+              desc: `Assa Bolos Dourados mais rápido e aumenta estoque`,
+              cost: Math.round(3200 * Math.pow(1.85, this.bakery.level - 1)), minPhase: 7,
+              requires: this.bakery.unlocked, reqText: 'Desbloqueie a Padaria',
+              buy: () => { this.bakery.upgrade(); }
+            },
+            {
+              id: 'st_cow', icon: '🐄', title: 'Leiteria (Vacas)', lvl: this.cowBarn.level, max: 25,
+              desc: `Mais vacas e ordenha mais rápida de Leite Fresco`,
+              cost: Math.round(11000 * Math.pow(1.85, this.cowBarn.level - 1)), minPhase: 10,
+              requires: this.cowBarn.unlocked, reqText: 'Desbloqueie a Leiteria',
+              buy: () => { this.cowBarn.upgrade(); }
+            },
+            {
+              id: 'st_cheese', icon: '🧀', title: 'Queijaria Gourmet', lvl: this.cheeseFactory.level, max: 25,
+              desc: `Produção acelerada de Queijos Artesanais de luxo`,
+              cost: Math.round(28000 * Math.pow(1.85, this.cheeseFactory.level - 1)), minPhase: 12,
+              requires: this.cheeseFactory.unlocked, reqText: 'Desbloqueie a Queijaria',
+              buy: () => { this.cheeseFactory.upgrade(); }
+            },
+            {
+              id: 'st_trucks', icon: '🚚', title: 'Frota de Caminhões', lvl: this.truckBlue.level, max: 25,
+              desc: `+35% de pagamento nas viagens de todos os caminhões`,
+              cost: Math.round(900 * Math.pow(1.9, this.truckBlue.level - 1)), minPhase: 4,
+              requires: this.truckBlue.unlocked, reqText: 'Desbloqueie o Caminhão Azul',
+              buy: () => { this.truckBlue.upgrade(); this.truckGold.upgrade(); }
+            },
+            {
+              id: 'st_tractor', icon: '🚜', title: 'Trator & Silo', lvl: this.siloTractor.level, max: 25,
+              desc: `Trator colhe ainda mais rápido e amplia o Silo`,
+              cost: Math.round(350000 * Math.pow(1.9, this.siloTractor.level - 1)), minPhase: 18,
+              requires: this.siloTractor.unlocked, reqText: 'Desbloqueie o Trator',
+              buy: () => { this.siloTractor.upgrade(); }
+            },
+            // Adiciona pads de desbloqueio pendentes no final da aba Estações para acesso rápido!
+            ...this.unlockPads
+              .filter(p => !p.unlocked)
+              .map(p => ({
+                id: p.id, icon: p.icon, title: `Desbloquear: ${p.label}`, lvl: 0, max: 1,
+                desc: `Libera imediatamente esta estrutura no mapa`,
+                cost: p.remainingCost, minPhase: p.minPhase,
+                buy: () => { p.completeUnlock(this); }
+              }))
+          ]
+        };
+      }
+
+      recalcProfitMultiplier() {
+        const phaseBonus = (this.phase - 1) * 0.18;
+        const upBonus = (this.profitLevel - 1) * 0.2;
+        this.profitMultiplier = +(1.0 + phaseBonus + upBonus).toFixed(2);
+      }
+
+      countAffordableUpgrades() {
+        const cat = this.getUpgradeCatalog();
+        let count = 0;
+        for (const tab of Object.values(cat)) {
+          for (const item of tab) {
+            const reqOk = item.requires === undefined ? true : item.requires;
+            if (this.phase >= item.minPhase && reqOk && item.lvl < item.max && this.money >= item.cost) {
+              count++;
+            }
+          }
+        }
+        return count;
+      }
+
+      renderUpgradesModal() {
+        const list = document.getElementById('upgradesList');
+        const panelMoney = document.getElementById('panelMoneyText');
+        panelMoney.textContent = `$${IsoMath.formatMoney(this.money)}`;
+
+        const cat = this.getUpgradeCatalog();
+        const items = cat[this.activeTab] || [];
+        list.innerHTML = '';
+
+        for (const it of items) {
+          const phaseLocked = this.phase < it.minPhase;
+          const reqLocked = it.requires === false;
+          const maxed = it.lvl >= it.max;
+          const canBuy = !phaseLocked && !reqLocked && !maxed && this.money >= it.cost;
+
+          const card = document.createElement('div');
+          card.className = `upgrade-card ${(phaseLocked || reqLocked) ? 'locked' : ''}`;
+
+          let btnHtml = '';
+          if (maxed) {
+            btnHtml = `<button class="btn-buy maxed" disabled>MÁX</button>`;
+          } else if (phaseLocked) {
+            btnHtml = `<button class="btn-buy cant-buy" disabled>Fase ${it.minPhase}</button>`;
+          } else if (reqLocked) {
+            btnHtml = `<button class="btn-buy cant-buy" disabled>Bloq.</button>`;
+          } else {
+            btnHtml = `<button class="btn-buy ${canBuy ? 'can-buy' : 'cant-buy'}" ${canBuy ? '' : 'disabled'}>$${IsoMath.formatMoney(it.cost)}</button>`;
+          }
+
+          card.innerHTML = `
+            <div class="card-left">
+              <div class="card-icon">${it.icon}</div>
+              <div class="card-info">
+                <div class="card-title">${it.title} ${it.max > 1 ? `<span class="card-lvl">Nv.${it.lvl}/${it.max}</span>` : ''}</div>
+                <div class="card-desc">${reqLocked ? it.reqText : it.desc}</div>
+              </div>
+            </div>
+            ${btnHtml}
+          `;
+
+          if (canBuy) {
+            const btn = card.querySelector('.btn-buy');
+            btn.addEventListener('click', () => {
+              if (this.money < it.cost) return;
+              this.spendMoney(it.cost);
+              it.buy();
+              this.sound.playUpgrade();
+              this.saveGame();
+              this.updateHUD();
+              this.renderUpgradesModal();
+            });
+          }
+          list.appendChild(card);
+        }
+      }
+
+      bindUI() {
+        const upModal = document.getElementById('upgradesModal');
+        document.getElementById('openUpgradesBtn').addEventListener('click', () => {
+          this.renderUpgradesModal();
+          upModal.classList.add('open');
+        });
+        document.getElementById('closeUpgradesBtn').addEventListener('click', () => upModal.classList.remove('open'));
+        upModal.addEventListener('click', (e) => { if (e.target === upModal) upModal.classList.remove('open'); });
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.activeTab = btn.dataset.tab;
+            this.renderUpgradesModal();
+          });
+        });
+
+        const soundBtn = document.getElementById('soundToggleBtn');
+        soundBtn.addEventListener('click', () => {
+          const muted = this.sound.toggleMute();
+          soundBtn.textContent = muted ? '🔇' : '🔊';
+        });
+
+        document.getElementById('zoomBtn').addEventListener('click', () => {
+          this.zoomIndex = (this.zoomIndex + 1) % this.zoomLevels.length;
+          const labels = ['Zoom Médio', 'Zoom Próximo', 'Visão Ampla'];
+          this.showToast(`🔍 ${labels[this.zoomIndex]}`);
+        });
+
+        document.getElementById('discardBtn').addEventListener('click', () => {
+          const n = this.player.clearBackpack();
+          if (n > 0) {
+            this.sound.playDrop();
+            this.spawnParticles(this.player.wx, this.player.wy, 1.0, '#cbd5e1', 8);
+            this.showToast(`🗑️ ${n} itens descartados`);
+            this.updateHUD();
+          } else {
+            this.showToast('🎒 Mochila já está vazia');
+          }
+        });
+
+        const resetModal = document.getElementById('resetModal');
+        document.getElementById('resetBtn').addEventListener('click', () => resetModal.classList.add('open'));
+        document.getElementById('cancelResetBtn').addEventListener('click', () => resetModal.classList.remove('open'));
+        document.getElementById('confirmResetBtn').addEventListener('click', () => {
+          resetModal.classList.remove('open');
+          try { localStorage.removeItem(this.saveKey); } catch (e) {}
+          this.initWorldState();
+          this.showToast('🌱 Nova fazenda v3.0 iniciada!');
+        });
+
+        setTimeout(() => {
+          const hint = document.getElementById('controlsHint');
+          if (hint) hint.style.opacity = '0';
+        }, 7000);
+      }
+
+      showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      saveGame() {
+        try {
+          const data = {
+            money: this.money, totalEarned: this.totalEarned, phase: this.phase,
+            phaseStartEarned: this.phaseStartEarned, phaseGoal: this.phaseGoal,
+            speedLevel: this.speedLevel, bagLevel: this.bagLevel, profitLevel: this.profitLevel,
+            workerSpeedLevel: this.workerSpeedLevel, workerCapLevel: this.workerCapLevel,
+            player: {
+              speed: this.player.speed, harvestRadius: this.player.harvestRadius,
+              maxCapacity: this.player.maxCapacity, backpack: this.player.backpack
+            },
+            cornField: { cols: this.cornField.cols, rows: this.cornField.rows, level: this.cornField.level },
+            coops: this.coops.map(c => ({ unlocked: c.unlocked, level: c.level, cornStored: c.cornStored, eggsCount: c.eggsCount, maxCorn: c.maxCorn, maxEggs: c.maxEggs })),
+            bakery: { unlocked: this.bakery.unlocked, level: this.bakery.level, cornStored: this.bakery.cornStored, eggsStored: this.bakery.eggsStored, cakesReady: this.bakery.cakesReady },
+            cowBarn: { unlocked: this.cowBarn.unlocked, level: this.cowBarn.level, cornStored: this.cowBarn.cornStored, milkReady: this.cowBarn.milkReady },
+            cheeseFactory: { unlocked: this.cheeseFactory.unlocked, level: this.cheeseFactory.level, milkStored: this.cheeseFactory.milkStored, eggsStored: this.cheeseFactory.eggsStored, cheeseReady: this.cheeseFactory.cheeseReady },
+            siloTractor: { unlocked: this.siloTractor.unlocked, level: this.siloTractor.level, cornStored: this.siloTractor.cornStored },
+            counters: this.counters.map(c => ({ unlocked: c.unlocked, level: c.level, stock: c.stock, cashStored: c.cashStored, hasCashier: c.hasCashier, vipEnabled: c.vipEnabled })),
+            trucks: this.trucks.map(t => ({ unlocked: t.unlocked, level: t.level })),
+            workers: this.workers.map(w => ({ role: w.role })),
+            unlockPads: this.unlockPads.map(p => ({ id: p.id, unlocked: p.unlocked, paid: p.paid }))
+          };
+          localStorage.setItem(this.saveKey, JSON.stringify(data));
+        } catch (e) {}
+      }
+
+      loadGame() {
+        try {
+          const raw = localStorage.getItem(this.saveKey);
+          if (!raw) return;
+          const d = JSON.parse(raw);
+
+          this.money = d.money || 0;
+          this.totalEarned = d.totalEarned || 0;
+          this.phase = d.phase || 1;
+          this.phaseStartEarned = d.phaseStartEarned || 0;
+          this.phaseGoal = d.phaseGoal || PHASE_CONFIGS[0].goal;
+          this.speedLevel = d.speedLevel || 1;
+          this.bagLevel = d.bagLevel || 1;
+          this.profitLevel = d.profitLevel || 1;
+          this.workerSpeedLevel = d.workerSpeedLevel || 1;
+          this.workerCapLevel = d.workerCapLevel || 1;
+          this.recalcProfitMultiplier();
+
+          if (d.player) {
+            this.player.speed = d.player.speed || 5.8;
+            this.player.harvestRadius = d.player.harvestRadius || 1.25;
+            this.player.maxCapacity = d.player.maxCapacity || 14;
+            this.player.backpack = Array.isArray(d.player.backpack) ? d.player.backpack : [];
+          }
+          if (d.cornField) {
+            this.cornField.cols = d.cornField.cols || 4;
+            this.cornField.rows = d.cornField.rows || 5;
+            this.cornField.level = d.cornField.level || 1;
+          }
+          if (Array.isArray(d.coops)) {
+            d.coops.forEach((cd, i) => {
+              const c = this.coops[i];
+              if (!c) return;
+              c.unlocked = !!cd.unlocked; c.level = cd.level || 1;
+              c.cornStored = cd.cornStored || 0; c.eggsCount = cd.eggsCount || 0;
+              c.maxCorn = cd.maxCorn || 40; c.maxEggs = cd.maxEggs || 180;
+            });
+          }
+          if (d.bakery) Object.assign(this.bakery, d.bakery);
+          if (d.cowBarn) Object.assign(this.cowBarn, d.cowBarn);
+          if (d.cheeseFactory) Object.assign(this.cheeseFactory, d.cheeseFactory);
+          if (d.siloTractor) Object.assign(this.siloTractor, d.siloTractor);
+
+          if (Array.isArray(d.counters)) {
+            d.counters.forEach((cd, i) => {
+              const c = this.counters[i];
+              if (!c) return;
+              c.unlocked = !!cd.unlocked; c.level = cd.level || 1;
+              c.stock = Object.assign({ egg: 0, milk: 0, cake: 0, cheese: 0 }, cd.stock || {});
+              c.cashStored = cd.cashStored || 0;
+              c.hasCashier = !!cd.hasCashier; c.vipEnabled = !!cd.vipEnabled;
+              if (c.unlocked && c.customers.length === 0) {
+                for (let k = 0; k < 4; k++) c.enqueueCustomer(true, c.getAvailableTypes(this));
+              }
+            });
+          }
+          if (Array.isArray(d.trucks)) {
+            d.trucks.forEach((td, i) => {
+              if (this.trucks[i]) { this.trucks[i].unlocked = !!td.unlocked; this.trucks[i].level = td.level || 1; }
+            });
+          }
+          if (Array.isArray(d.workers)) {
+            this.workers = d.workers.map((w, i) => new HelperAI(5.5 + (i % 4) * 0.7, 6.8 + Math.floor(i / 4) * 0.7, w.role));
+          }
+          if (Array.isArray(d.unlockPads)) {
+            d.unlockPads.forEach(pd => {
+              const p = this.unlockPads.find(u => u.id === pd.id);
+              if (p) { p.unlocked = !!pd.unlocked; p.paid = pd.paid || 0; }
+            });
+          }
+
+          this.cornField.rebuildStalks();
+          this.rebuildNavigation();
+          this.updateHUD();
+        } catch (e) {}
+      }
+
+      resize() {
+        const dpr = window.devicePixelRatio || 1;
+        this.canvas.width = window.innerWidth * dpr;
+        this.canvas.height = window.innerHeight * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      addMoney(amount) {
+        this.money += amount;
+        this.totalEarned += amount;
+        const pill = document.getElementById('moneyPill');
+        pill.classList.remove('bump');
+        void pill.offsetWidth;
+        pill.classList.add('bump');
+        this.checkPhaseProgression();
+        this.updateHUD();
+      }
+
+      spendMoney(amount) {
+        this.money = Math.max(0, this.money - amount);
+        this.updateHUD();
+      }
+
+      checkPhaseProgression() {
+        const earned = this.totalEarned - this.phaseStartEarned;
+        if (earned >= this.phaseGoal) {
+          this.phase++;
+          this.phaseStartEarned = this.totalEarned;
+          const cfg = PHASE_CONFIGS[this.phase - 1];
+          this.phaseGoal = cfg ? cfg.goal : Math.round(this.phaseGoal * 1.45);
+          this.recalcProfitMultiplier();
+          this.rebuildNavigation();
+          this.sound.playLevelUp();
+          this.spawnConfetti(this.player.wx, this.player.wy);
+
+          const banner = document.getElementById('phaseBanner');
+          document.getElementById('bannerTitle').textContent = `FASE ${this.phase} DESBLOQUEADA!`;
+          document.getElementById('bannerSub').textContent = cfg
+            ? `${cfg.title}: ${cfg.desc}`
+            : `Império Nv.${this.phase}! Lucro global ${Math.round(this.profitMultiplier * 100)}%`;
+          banner.classList.add('show');
+          clearTimeout(this._bannerTimer);
+          this._bannerTimer = setTimeout(() => banner.classList.remove('show'), 3500);
+          this.saveGame();
+        }
+      }
+
+      // ================= SPAWNERS COM LIFETIME & POOL CAP RIGOROSO =================
+      spawnParticles(wx, wy, wz, color, count = 6) {
+        for (let i = 0; i < count; i++) {
+          if (this.particles.length >= 100) this.particles.shift();
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 0.8 + Math.random() * 2.0;
+          this.particles.push(new Particle(wx, wy, wz, color, 3.8 + Math.random() * 2.2, Math.cos(ang) * spd, Math.sin(ang) * spd, 2 + Math.random() * 2, 0.45 + Math.random() * 0.35));
+        }
+      }
+
+      spawnConfetti(wx, wy) {
+        const colors = ['#facc15', '#38bdf8', '#4ade80', '#f43f5e', '#c084fc', '#fb923c'];
+        for (let i = 0; i < 30; i++) {
+          if (this.particles.length >= 100) this.particles.shift();
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.2 + Math.random() * 3.5;
+          this.particles.push(new Particle(wx, wy, 1.4, colors[i % colors.length], 6.5, Math.cos(ang) * spd, Math.sin(ang) * spd, 3.2 + Math.random() * 3, 0.85, true));
+        }
+      }
+
+      addFloatingText(wx, wy, wz, text, color, scale = 1) {
+        if (this.floatingTexts.length >= 40) this.floatingTexts.shift();
+        this.floatingTexts.push(new FloatingText(wx, wy, wz, text, color, scale));
+      }
+
+      spawnFlyingItem(fx, fy, tx, ty, type) {
+        if (this.flyingItems.length >= 60) this.flyingItems.shift();
+        this.flyingItems.push(new FlyingItem(fx, fy, tx, ty, type));
+      }
+
+      updateHUD() {
+        document.getElementById('moneyText').textContent = IsoMath.formatMoney(this.money);
+        document.getElementById('bagText').textContent = `${this.player.backpack.length}/${this.player.maxCapacity}`;
+        document.getElementById('phaseBadge').textContent = `FASE ${this.phase}`;
+
+        const bd = document.getElementById('bagBreakdown');
+        const counts = [
+          ['🌽', this.player.countType('corn')],
+          ['🥚', this.player.countType('egg')],
+          ['🥛', this.player.countType('milk')],
+          ['🎂', this.player.countType('cake')],
+          ['🧀', this.player.countType('cheese')]
+        ].filter(([, c]) => c > 0).map(([ic, c]) => `${ic}${c}`);
+
+        if (counts.length > 0) { bd.textContent = counts.join(' '); bd.classList.add('visible'); }
+        else bd.classList.remove('visible');
+
+        const earned = Math.min(this.phaseGoal, this.totalEarned - this.phaseStartEarned);
+        document.getElementById('objectiveFill').style.width = `${Math.min(100, (earned / this.phaseGoal) * 100)}%`;
+        document.getElementById('objectiveProgressText').textContent = `$${IsoMath.formatMoney(earned)} / $${IsoMath.formatMoney(this.phaseGoal)}`;
+
+        const lbl = document.getElementById('objectiveLabel');
+        if (this.counter1.cashStored >= 20 && !this.counter1.hasCashier) {
+          lbl.textContent = '💵 Colete o dinheiro na Banca 1';
+        } else if (this.player.countType('cheese') > 0 || this.player.countType('cake') > 0) {
+          lbl.textContent = '🏪 Entregue Queijos/Bolos nas Bancas ou Caminhão';
+        } else if (this.player.countType('egg') > 0 || this.player.countType('milk') > 0) {
+          lbl.textContent = '🛒 Leve Ovos/Leite às Bancas, Padaria ou Queijaria';
+        } else if (this.player.countType('corn') > 0) {
+          lbl.textContent = '🐔 Deposite milho no Galinheiro ou Curral';
+        } else {
+          lbl.textContent = '🌽 Colha milho ou abra Gestão ⬆️ para expandir!';
+        }
+
+        // Badge de upgrades disponíveis
+        const avail = this.countAffordableUpgrades();
+        const badge = document.getElementById('upgradeBadge');
+        if (avail > 0) { badge.textContent = avail > 9 ? '9+' : avail; badge.classList.add('show'); }
+        else badge.classList.remove('show');
+      }
+
+      update(dt) {
+        this.elapsedTime += dt;
+        this.saveTimer += dt;
+        if (this.saveTimer >= 5.0) { this.saveTimer = 0; this.saveGame(); }
+
+        const moveVec = this.input.getWorldMovementVector();
+        const prevBag = this.player.backpack.length;
+
+        this.player.update(dt, moveVec, this);
+        this.cornField.update(dt);
+        for (const c of this.coops) c.update(dt);
+        this.bakery.update(dt, this);
+        this.cowBarn.update(dt, this);
+        this.cheeseFactory.update(dt, this);
+        this.siloTractor.update(dt, this);
+        for (const c of this.counters) c.update(dt, this);
+        for (const t of this.trucks) t.update(dt, this);
+        for (const w of this.workers) w.update(dt, this);
+        for (const p of this.unlockPads) p.update(dt, this.player, this);
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          this.particles[i].update(dt);
+          if (this.particles[i].life <= 0) this.particles.splice(i, 1);
+        }
+        for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+          this.floatingTexts[i].update(dt);
+          if (this.floatingTexts[i].life <= 0) this.floatingTexts.splice(i, 1);
+        }
+        for (let i = this.flyingItems.length - 1; i >= 0; i--) {
+          this.flyingItems[i].update(dt);
+          if (this.flyingItems[i].life <= 0) this.flyingItems.splice(i, 1);
+        }
+
+        if (prevBag !== this.player.backpack.length) this.updateHUD();
+
+        const targetScreen = IsoMath.worldToScreen(this.player.wx, this.player.wy);
+        this.camX = IsoMath.lerp(this.camX, targetScreen.x, Math.min(1, dt * 6.5));
+        this.camY = IsoMath.lerp(this.camY, targetScreen.y, Math.min(1, dt * 6.5));
+        this.currentZoom = IsoMath.lerp(this.currentZoom, this.zoomLevels[this.zoomIndex], Math.min(1, dt * 7));
+      }
+
+      drawEnvironment(ctx) {
+        const b = this.farmBounds;
+        const fw = b.maxX - b.minX;
+        const fh = b.maxY - b.minY;
+
+        // Gramado principal vibrante
+        IsoRenderer.drawIsoTile(ctx, b.minX, b.minY, fw, fh, '#63b530', '#488d20', 5);
+
+        // Xadrez suave de grama
+        const sx = Math.floor(b.minX / 2) * 2;
+        const sy = Math.floor(b.minY / 2) * 2;
+        for (let x = sx; x < b.maxX; x += 2) {
+          for (let y = sy; y < b.maxY; y += 2) {
+            if (((x + y) / 2) % 2 === 0) {
+              const cx = Math.max(x, b.minX);
+              const cy = Math.max(y, b.minY);
+              const cw = Math.min(x + 2, b.maxX) - cx;
+              const ch = Math.min(y + 2, b.maxY) - cy;
+              if (cw > 0 && ch > 0) IsoRenderer.drawIsoTile(ctx, cx, cy, cw, ch, 'rgba(255,255,255,0.055)');
+            }
+          }
+        }
+
+        // Caminhos de pedra/cascalho conectando as áreas principais (rotas limpas!)
+        IsoRenderer.drawIsoTile(ctx, 2.8, 4.4, 10.6, 1.5, 'rgba(214, 198, 165, 0.45)');
+        IsoRenderer.drawIsoTile(ctx, 5.4, 4.4, 1.8, 6.4, 'rgba(214, 198, 165, 0.45)');
+        IsoRenderer.drawIsoTile(ctx, 11.4, 1.5, 1.7, 9.2, 'rgba(214, 198, 165, 0.45)');
+
+        // Estrada de asfalto sul
+        IsoRenderer.drawIsoTile(ctx, -14, 12.8, 46, 3.8, '#475569', '#334155', 3);
+        // Calçada bege para clientes
+        IsoRenderer.drawIsoTile(ctx, 3.8, 12.4, 11.0, 1.4, '#f3d5a5', '#d6b078', 2);
+
+        // Faixa amarela tracejada da estrada
+        ctx.save();
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([14, 14]);
+        const r1 = IsoMath.worldToScreen(-12, 14.8);
+        const r2 = IsoMath.worldToScreen(30, 14.8);
+        ctx.beginPath(); ctx.moveTo(r1.x, r1.y); ctx.lineTo(r2.x, r2.y); ctx.stroke();
+        ctx.restore();
+
+        // Cercas conectadas (postes + 2 tábuas horizontais contínuas)
+        this.drawConnectedFence(ctx, b.minX, b.minY, b.maxX, b.minY);
+        this.drawConnectedFence(ctx, b.minX, b.minY, b.minX, b.maxY);
+        this.drawConnectedFence(ctx, b.maxX, b.minY, b.maxX, b.maxY);
+        // Borda Sul com aberturas limpas para docas e bancas
+        this.drawConnectedFence(ctx, b.minX, b.maxY, -0.7, b.maxY);
+        this.drawConnectedFence(ctx, 2.5, b.maxY, 4.3, b.maxY);
+        this.drawConnectedFence(ctx, 8.3, b.maxY, 9.8, b.maxY);
+        this.drawConnectedFence(ctx, 13.8, b.maxY, 15.0, b.maxY);
+        this.drawConnectedFence(ctx, 18.4, b.maxY, b.maxX, b.maxY);
+
+        // Árvores e arbustos nas bordas externas fora da cerca
+        for (const tr of this.trees) {
+          const p = IsoMath.worldToScreen(tr.wx, tr.wy);
+          const s = tr.s;
+          ctx.save();
+          ctx.fillStyle = 'rgba(0,0,0,0.22)';
+          ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, 22 * s, 11 * s, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(p.x - 5 * s, p.y - 22 * s, 10 * s, 24 * s);
+          ctx.fillStyle = '#15803d';
+          ctx.beginPath(); ctx.arc(p.x, p.y - 32 * s, 22 * s, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath(); ctx.arc(p.x - 6 * s, p.y - 38 * s, 16 * s, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      drawConnectedFence(ctx, x1, y1, x2, y2) {
+        const dist = IsoMath.dist(x1, y1, x2, y2);
+        if (dist < 0.35) return;
+        const p1 = IsoMath.worldToScreen(x1, y1);
+        const p2 = IsoMath.worldToScreen(x2, y2);
+        ctx.save();
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y - 13); ctx.lineTo(p2.x, p2.y - 13);
+        ctx.moveTo(p1.x, p1.y - 6); ctx.lineTo(p2.x, p2.y - 6);
+        ctx.stroke();
+        ctx.restore();
+
+        const steps = Math.max(1, Math.round(dist / 1.5));
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          IsoRenderer.drawIsoBox(ctx, IsoMath.lerp(x1, x2, t) - 0.1, IsoMath.lerp(y1, y2, t) - 0.1, 0.2, 0.2, 18, '#d97706', '#b45309', '#92400e', '#451a03');
+        }
+      }
+
+      draw() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const ctx = this.ctx;
+
+        ctx.fillStyle = '#2d6822';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.save();
+        const baseScale = w < 600 ? 0.8 : 1.0;
+        const finalScale = baseScale * this.currentZoom;
+
+        ctx.translate(w * 0.5, h * 0.54);
+        ctx.scale(finalScale, finalScale);
+        ctx.translate(-this.camX, -this.camY);
+
+        // 1. Ambiente, Caminhos, Estradas, Cercas e Solo da Plantação
+        this.drawEnvironment(ctx);
+        this.cornField.drawGround(ctx);
+
+        // 2. Pads de Desbloqueio (com anel radial de 0.45s)
+        for (const pad of this.unlockPads) pad.draw(ctx, this.elapsedTime, this);
+
+        // 3. Bases dos Galinheiros e Piscinas de Ovos
+        for (const coop of this.coops) coop.drawBase(ctx, this.elapsedTime);
+
+        // 4. Ordenação Isométrica de Profundidade (Z-Sort)
+        const renderables = [];
+
+        for (const stalk of this.cornField.stalks) {
+          renderables.push({ depth: stalk.wx + stalk.wy, draw: () => stalk.draw(ctx, this.elapsedTime) });
+        }
+        for (const coop of this.coops) {
+          if (coop.unlocked) renderables.push({ depth: coop.wx + coop.wy + 1.3, draw: () => coop.drawChickensAndEggs(ctx, this.elapsedTime) });
+        }
+        if (this.bakery.unlocked) renderables.push({ depth: this.bakery.wx + this.bakery.wy + 1.4, draw: () => this.bakery.draw(ctx, this.elapsedTime) });
+        if (this.cowBarn.unlocked) renderables.push({ depth: this.cowBarn.wx + this.cowBarn.wy + 1.4, draw: () => this.cowBarn.draw(ctx, this.elapsedTime) });
+        if (this.cheeseFactory.unlocked) renderables.push({ depth: this.cheeseFactory.wx + this.cheeseFactory.wy + 1.4, draw: () => this.cheeseFactory.draw(ctx, this.elapsedTime) });
+        if (this.siloTractor.unlocked) {
+          renderables.push({ depth: this.siloTractor.wx + this.siloTractor.wy + 1.0, draw: () => this.siloTractor.drawSilo(ctx, this.elapsedTime) });
+          renderables.push({ depth: this.siloTractor.tractorX + this.siloTractor.tractorY + 0.3, draw: () => this.siloTractor.drawTractor(ctx) });
+        }
+
+        for (const counter of this.counters) {
+          if (!counter.unlocked) continue;
+          renderables.push({ depth: counter.wx + counter.wy + 0.6, draw: () => counter.draw(ctx, this.elapsedTime) });
+          counter.customers.forEach((cust, idx) => {
+            renderables.push({ depth: cust.wx + cust.wy, draw: () => cust.draw(ctx, idx === 0) });
+          });
+        }
+
+        for (const truck of this.trucks) {
+          if (truck.unlocked) renderables.push({ depth: truck.wx + truck.wy + 1.5, draw: () => truck.draw(ctx, this.elapsedTime) });
+        }
+
+        for (const worker of this.workers) {
+          renderables.push({ depth: worker.wx + worker.wy, draw: () => worker.draw(ctx) });
+        }
+
+        renderables.push({ depth: this.player.wx + this.player.wy, draw: () => this.player.draw(ctx) });
+
+        renderables.sort((a, b) => a.depth - b.depth);
+        for (const item of renderables) item.draw();
+
+        // 5. Efeitos com Lifetime (Itens Voando, Partículas, Textos)
+        for (const fi of this.flyingItems) fi.draw(ctx);
+        for (const p of this.particles) p.draw(ctx);
+        for (const ft of this.floatingTexts) ft.draw(ctx);
+
+        ctx.restore();
+
+        // 6. Joystick Virtual
+        this.input.drawJoystick(ctx);
+      }
+
+      loop(now) {
+        const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+        this.lastTime = now;
+        this.update(dt);
+        this.draw();
+        requestAnimationFrame((t) => this.loop(t));
+      }
+
+      start() {
+        this.lastTime = performance.now();
+        requestAnimationFrame((t) => this.loop(t));
+      }
+    }
+
+    window.onload = function () {
+      const canvas = document.getElementById('gameCanvas');
+      const game = new FarmTycoonGame(canvas);
+      game.start();
+    };
+  </script>
+</body>
+</html>
