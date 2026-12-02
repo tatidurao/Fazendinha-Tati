@@ -1,10 +1,9 @@
-```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Fazendinha Tati — v4.0 Agri-Tech</title>
+  <title>Fazendinha Tati — v4.2 Agri-Tech</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
@@ -22,7 +21,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #1f4f2b;
+      background-color: #163d22;
       font-family: 'Fredoka', 'Nunito', sans-serif;
     }
 
@@ -224,7 +223,7 @@
     .objective-bar-wrap {
       align-self: center;
       width: 100%;
-      max-width: 490px;
+      max-width: 520px;
       background: rgba(15, 23, 42, 0.86);
       backdrop-filter: blur(6px);
       border: 1.5px solid rgba(56, 189, 248, 0.35);
@@ -356,7 +355,7 @@
       color: #f8fafc;
       border-radius: 22px;
       width: 100%;
-      max-width: 510px;
+      max-width: 520px;
       max-height: 85vh;
       display: flex;
       flex-direction: column;
@@ -516,7 +515,7 @@
       color: #f8fafc;
       border-radius: 22px;
       padding: 20px;
-      max-width: 360px;
+      max-width: 370px;
       width: 100%;
       text-align: center;
       border: 2.5px solid #38bdf8;
@@ -554,13 +553,13 @@
       <div class="brand-badge">
         <span class="brand-title">🌱 FAZENDINHA TATI</span>
         <span class="phase-pill" id="phaseBadge">FASE 1</span>
-        <span class="perf-pill" id="perfBadge" title="Memória Zero-Leak & FPS">60 FPS • <2KB</span>
+        <span class="perf-pill" id="perfBadge" title="Memória Zero-Leak & FPS">60 FPS • &lt;2KB</span>
       </div>
 
       <div class="stats-group">
         <div class="stat-pill" id="bagPill" title="Mochila Numérica Leve da Tati">
           <div class="bag-icon">🎒</div>
-          <span id="bagText">0/16</span>
+          <span id="bagText">0/18</span>
           <span class="bag-breakdown" id="bagBreakdown"></span>
         </div>
 
@@ -647,7 +646,7 @@
   <div class="modal-backdrop" id="saveModal">
     <div class="save-card">
       <h3>💾 Cache Ultra-Leve</h3>
-      <p id="saveStatsText">Progresso e conquistas salvos automaticamente no navegador (< 1.5 KB, zero consumo de RAM).</p>
+      <p id="saveStatsText">Progresso e conquistas salvos automaticamente no navegador (&lt; 2 KB, zero consumo de RAM).</p>
       <div class="modal-actions">
         <button class="btn-modal btn-save-now" id="forceSaveBtn">💾 Salvar Agora no Cache</button>
         <button class="btn-modal btn-confirm" id="confirmResetBtn">↻ Reiniciar Fazendinha (Mantém Conquistas)</button>
@@ -661,23 +660,28 @@
   <script>
     /**
      * ============================================================================
-     * FAZENDINHA TATI — VERSÃO 4.0 AGRI-TECH & ULTRA OTIMIZADA
+     * FAZENDINHA TATI — VERSÃO 4.2 AGRI-TECH & ULTRA OTIMIZADA
      * ============================================================================
-     * Arquitetura de Engenharia Zero-Memory-Leak + Logística Inteligente Fase 50+:
-     * 1. Inventários Numéricos puros (ItemBag): zero arrays gigantes de strings.
+     * Principais melhorias:
+     * 1. Inventário Numérico puro (ItemBag): zero arrays gigantes de strings.
      * 2. Object Pools Pré-Alocados (Ring Buffers Fixos) com Lifetime estrito:
-     *    - FlyingItemPool (60 slots, lifetime 0.45s)
-     *    - ParticlePool (70 slots, lifetime 0.60s)
+     *    - FlyingItemPool (60 slots, lifetime 0.42s)
+     *    - ParticlePool (70 slots, lifetime 0.55s)
      *    - FloatingTextPool (30 slots, lifetime 0.90s)
      *    - RenderQueue Pré-Alocada (zero criação de objetos por frame no draw!)
-     * 3. Pathfinding A* em TypedArrays estáticos (sem alocar nós por busca) + Cache.
+     * 3. Pathfinding A* em TypedArrays estáticos (sem alocar nós por busca).
      * 4. Logística IA Fase 25+ Corrigida:
-     *    - Descarregamento imediato se qualquer estação < 55% ou após 2s coletando.
-     *    - Bulk Transfer escalável por Fase: lote = max(8, ceil(cap*0.5) + phase*2).
-     *    - Multi-parada + Despejo de excedente no Silo Inteligente / Exportação.
-     *    - Drones Agrícolas 2.5D que voam direto por cima de obstáculos!
-     * 5. Expansão Segura com evacuateArea(rect) + Botão 🛡️ Trava de Pads.
-     * 6. Save Minificado (< 2 KB) + Conquistas Permanentes + Ganho Offline.
+     *    - Nunca fica só acumulando: descarrega imediatamente se qualquer estação
+     *      precisar de suprimento (< 65%), se a mochila atingir 45%+ da capacidade
+     *      ou após 1.6s coletando.
+     *    - Lote de transferência cresce fortemente com a Fase e nível da IA,
+     *      evitando que tudo zere rápido nas fases avançadas.
+     *    - Drones Agrícolas 2.5D que voam direto sobre obstáculos e apoiam
+     *      a coleta e o abastecimento automático.
+     * 5. Expansão em áreas onde você passa + Botão de expansão/desbloqueio +
+     *    evacuateArea(rect) + Botão 🛡️ Trava de Pads para evitar cliques acidentais.
+     * 6. Save compacto no localStorage (< 2 KB) + Conquistas Permanentes +
+     *    Ganho Offline limitado por lifetime/tempo para não estourar memória.
      */
 
     const ITEM_KEYS = ['corn', 'egg', 'milk', 'cake', 'cheese', 'berry', 'juice', 'bio'];
@@ -686,9 +690,12 @@
       cheese: '🧀', berry: '🍓', juice: '🧃', bio: '🧬'
     };
     const ITEM_PRICES = {
-      corn: 4, egg: 10, milk: 26, cake: 58,
-      cheese: 105, berry: 165, juice: 310, bio: 780
+      corn: 5, egg: 12, milk: 30, cake: 68,
+      cheese: 125, berry: 190, juice: 360, bio: 880
     };
+
+    const STORAGE_KEY_MAIN = 'fazendinha_tati_v42_save';
+    const STORAGE_KEY_ACH = 'fazendinha_tati_v42_ach';
 
     // ============================================================================
     // 1. MATEMÁTICA ISOMÉTRICA E INVENTÁRIO NUMÉRICO LEVE (ZERO ARRAY)
@@ -705,7 +712,6 @@
         };
       }
 
-      // Versão zero-alocação para loops quentes de renderização
       static worldToScreenOut(wx, wy, out) {
         out.x = (wx - wy) * 30;
         out.y = (wx + wy) * 15.5;
@@ -725,9 +731,6 @@
       }
     }
 
-    /**
-     * Dicionário numérico fixo de 8 tipos de itens: O(1) e ZERO alocação em memória!
-     */
     class ItemBag {
       constructor() {
         this.counts = { corn: 0, egg: 0, milk: 0, cake: 0, cheese: 0, berry: 0, juice: 0, bio: 0 };
@@ -761,15 +764,6 @@
         for (let i = 0; i < ITEM_KEYS.length; i++) this.counts[ITEM_KEYS[i]] = 0;
         this.total = 0;
         return prev;
-      }
-
-      dominantType() {
-        let best = 'corn', max = 0;
-        for (let i = 0; i < ITEM_KEYS.length; i++) {
-          const k = ITEM_KEYS[i];
-          if (this.counts[k] > max) { max = this.counts[k]; best = k; }
-        }
-        return best;
       }
 
       toCompactArray() {
@@ -807,10 +801,10 @@
 
       toggleMute() { this.muted = !this.muted; return this.muted; }
 
-      playTone(freq, type = 'sine', duration = 0.08, vol = 0.08, slideTo = null, force = false) {
+      playTone(freq, type = 'sine', duration = 0.08, vol = 0.07, slideTo = null, force = false) {
         if (this.muted) return;
         const nowMs = performance.now();
-        if (!force && nowMs - this.lastToneTime < 42) return; // Evita criar dezenas de AudioNodes por segundo
+        if (!force && nowMs - this.lastToneTime < 48) return;
         this.lastToneTime = nowMs;
 
         this.init();
@@ -831,25 +825,25 @@
         } catch (e) {}
       }
 
-      playHarvest() { this.playTone(490, 'triangle', 0.06, 0.07, 780); }
-      playPop() { this.playTone(640, 'sine', 0.055, 0.07, 940); }
-      playDrop() { this.playTone(410, 'sine', 0.06, 0.07, 260); }
-      playCraft() { this.playTone(660, 'triangle', 0.09, 0.08, 990); }
-      playCash() { this.playTone(860, 'sine', 0.09, 0.09, 1320); }
+      playHarvest() { this.playTone(490, 'triangle', 0.06, 0.065, 780); }
+      playPop() { this.playTone(640, 'sine', 0.055, 0.065, 940); }
+      playDrop() { this.playTone(410, 'sine', 0.06, 0.065, 260); }
+      playCraft() { this.playTone(660, 'triangle', 0.085, 0.075, 990); }
+      playCash() { this.playTone(860, 'sine', 0.085, 0.08, 1320); }
       playUpgrade() {
         [523.25, 659.25, 783.99, 1046.5].forEach((n, i) =>
-          setTimeout(() => this.playTone(n, 'triangle', 0.12, 0.1, null, true), i * 60)
+          setTimeout(() => this.playTone(n, 'triangle', 0.11, 0.085, null, true), i * 60)
         );
       }
       playLevelUp() {
         [440, 554.37, 659.25, 880, 1174.66].forEach((n, i) =>
-          setTimeout(() => this.playTone(n, 'sine', 0.16, 0.11, null, true), i * 70)
+          setTimeout(() => this.playTone(n, 'sine', 0.14, 0.095, null, true), i * 70)
         );
       }
     }
 
     // ============================================================================
-    // 3. OBJECT POOLS PRÉ-ALOCADOS COM LIFETIME ESTRITO (ZERO GARBAGE COLLECTION)
+    // 3. OBJECT POOLS PRÉ-ALOCADOS COM LIFETIME ESTRITO
     // ============================================================================
     class ParticlePool {
       constructor(maxSize = 70) {
@@ -857,7 +851,7 @@
         this.cursor = 0;
         this.items = new Array(maxSize);
         for (let i = 0; i < maxSize; i++) {
-          this.items[i] = { active: false, wx: 0, wy: 0, wz: 0, vx: 0, vy: 0, vz: 0, size: 4, color: '#fff', age: 0, lifetime: 0.6 };
+          this.items[i] = { active: false, wx: 0, wy: 0, wz: 0, vx: 0, vy: 0, vz: 0, size: 4, color: '#fff', age: 0, lifetime: 0.55 };
         }
       }
 
@@ -866,13 +860,13 @@
           const p = this.items[this.cursor];
           this.cursor = (this.cursor + 1) % this.maxSize;
           const ang = Math.random() * 6.28318;
-          const spd = 0.7 + Math.random() * 1.9;
+          const spd = 0.7 + Math.random() * 1.8;
           p.active = true;
           p.wx = wx; p.wy = wy; p.wz = wz;
           p.vx = Math.cos(ang) * spd;
           p.vy = Math.sin(ang) * spd;
-          p.vz = 1.8 + Math.random() * 2.0;
-          p.size = 3.5 + Math.random() * 2.2;
+          p.vz = 1.8 + Math.random() * 1.9;
+          p.size = 3.5 + Math.random() * 2.0;
           p.color = color;
           p.age = 0;
           p.lifetime = 0.55;
@@ -1002,11 +996,8 @@
       }
     }
 
-    /**
-     * Lista de ordenação de profundidade Z-Sort pré-alocada (Zero `new Object` por frame!)
-     */
     class PreallocatedRenderQueue {
-      constructor(capacity = 260) {
+      constructor(capacity = 320) {
         this.slots = new Array(capacity);
         for (let i = 0; i < capacity; i++) {
           this.slots[i] = { depth: 0, kind: 0, ref: null, extra: 0 };
@@ -1026,7 +1017,6 @@
       }
 
       sort() {
-        // Insertion sort in-place: O(N) para listas quase ordenadas e ZERO alocação de memória!
         for (let i = 1; i < this.count; i++) {
           const temp = this.slots[i];
           const d = temp.depth;
@@ -1041,7 +1031,7 @@
     }
 
     // ============================================================================
-    // 4. NAVGRID + A* EM TYPED ARRAYS PRÉ-ALOCADOS (ZERO ALOCAÇÃO EM BUSCA)
+    // 4. NAVGRID + A* EM TYPED ARRAYS PRÉ-ALOCADOS
     // ============================================================================
     class FastNavGrid {
       constructor(minX, maxX, minY, maxY) {
@@ -1055,7 +1045,7 @@
         this.gScore = new Float32Array(total);
         this.fScore = new Float32Array(total);
         this.cameFrom = new Int16Array(total);
-        this.state = new Uint8Array(total); // 0 = livre, 1 = open, 2 = closed
+        this.state = new Uint8Array(total);
         this.openList = new Int16Array(total);
         this.version = 1;
 
@@ -1097,7 +1087,7 @@
         const gx0 = IsoMath.clamp(Math.floor(wx) - this.minX, 0, this.cols - 1);
         const gy0 = IsoMath.clamp(Math.floor(wy) - this.minY, 0, this.rows - 1);
         if (this.isWalkable(gx0, gy0)) return { gx: gx0, gy: gy0 };
-        for (let rad = 1; rad <= 8; rad++) {
+        for (let rad = 1; rad <= 10; rad++) {
           for (let dy = -rad; dy <= rad; dy++) {
             for (let dx = -rad; dx <= rad; dx++) {
               if (Math.abs(dx) !== rad && Math.abs(dy) !== rad) continue;
@@ -1108,9 +1098,6 @@
         return { gx: gx0, gy: gy0 };
       }
 
-      /**
-       * Preenche `outPathX` e `outPathY` com os waypoints e retorna o tamanho da rota.
-       */
       computePath(startWx, startWy, goalWx, goalWy, outPathX, outPathY) {
         const s = this.nearestWalkable(startWx, startWy);
         const g = this.nearestWalkable(goalWx, goalWy);
@@ -1134,7 +1121,7 @@
         this.openList[0] = startIdx;
         let iter = 0;
 
-        while (openLen > 0 && iter++ < 600) {
+        while (openLen > 0 && iter++ < 750) {
           let bestPos = 0;
           let curr = this.openList[0];
           let bestF = this.fScore[curr];
@@ -1152,7 +1139,6 @@
               count++;
               trace = this.cameFrom[trace];
             }
-            // Inverte os arrays in-place
             for (let i = 0; i < (count >> 1); i++) {
               const opp = count - 1 - i;
               const tx = outPathX[i]; outPathX[i] = outPathX[opp]; outPathX[opp] = tx;
@@ -1202,7 +1188,7 @@
     }
 
     // ============================================================================
-    // 5. RENDERIZADOR ISOMÉTRICO 2.5D AGRI-TECH (VISUAL CAP ESTRITO <= 14)
+    // 5. RENDERIZADOR ISOMÉTRICO 2.5D AGRI-TECH
     // ============================================================================
     class IsoRenderer {
       static _p00 = { x: 0, y: 0 };
@@ -1285,7 +1271,7 @@
         const p01 = IsoMath.worldToScreenOut(wx - w * 0.5, wy + h * 0.5, this._p01);
 
         ctx.save();
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
         ctx.beginPath();
         ctx.moveTo(p00.x, p00.y); ctx.lineTo(p10.x, p10.y);
         ctx.lineTo(p11.x, p11.y); ctx.lineTo(p01.x, p01.y);
@@ -1374,9 +1360,6 @@
         ctx.restore();
       }
 
-      /**
-       * Renderiza pilha nas costas com Visual Cap estrito (máximo 14 ícones + badge xTotal)
-       */
       static drawBackStack(ctx, sx, sy, bag, swayX = 0) {
         if (bag.total <= 0) return;
         let drawn = 0;
@@ -1406,13 +1389,13 @@
     }
 
     // ============================================================================
-    // 6. ESTAÇÕES AGRI-TECH E CADEIAS PRODUTIVAS (ATÉ FASE 50+)
+    // 6. ESTAÇÕES AGRI-TECH, EXPANSÃO POR PASSAGEM & CADEIAS PRODUTIVAS
     // ============================================================================
     class CornStalk {
       constructor(wx, wy) {
         this.wx = wx; this.wy = wy;
         this.growth = 1.0;
-        this.regrowSpeed = 0.34;
+        this.regrowSpeed = 0.36;
         this.phaseOff = Math.random() * 6.28;
       }
       get isRipe() { return this.growth >= 1.0; }
@@ -1463,7 +1446,7 @@
 
       rebuildStalks() {
         this.stalks.length = 0;
-        const speed = 0.35 + (this.level - 1) * 0.1;
+        const speed = 0.38 + (this.level - 1) * 0.12;
         for (let r = 0; r < this.rows; r++) {
           for (let c = 0; c < this.cols; c++) {
             const st = new CornStalk(this.anchorX - 0.65 - c * this.spacing, this.anchorY - 0.65 - r * this.spacing);
@@ -1487,16 +1470,10 @@
       drawGround(ctx) {
         const b = this.getBounds();
         IsoRenderer.drawIsoTile(ctx, b.x1, b.y1, b.w, b.h, '#78472a', '#4a2b18', 3);
-        // Aspersores Agri-Tech nos cantos
         IsoRenderer.drawIsoBox(ctx, b.x2 - 0.35, b.y2 - 0.35, 0.25, 0.25, 10, '#38bdf8', '#0284c7', '#0369a1');
       }
     }
 
-    /**
-     * Classe genérica enxuta para todas as Estações Produtivas 2.5D!
-     * Unifica Galinheiros, Leiteria, Padaria, Queijaria, Estufa, Sucos e Bio-Tech
-     * com capacidades altas e escaláveis para Fase 50+.
-     */
     class ProcessingStation {
       constructor(cfg) {
         this.id = cfg.id;
@@ -1509,41 +1486,44 @@
         this.unlocked = !!cfg.unlocked;
         this.level = 1;
 
-        this.inputs = cfg.inputs; // ex: ['corn'] ou ['corn', 'egg'] ou [] (gerador puro como Estufa)
+        this.inputs = cfg.inputs || [];
         this.outputType = cfg.outputType;
         this.baseYield = cfg.baseYield || 2;
-        this.baseCycle = cfg.baseCycle || 1.3;
+        this.baseCycle = cfg.baseCycle || 1.15;
         this.colors = cfg.colors;
 
         this.inStock = {};
-        for (const k of this.inputs) this.inStock[k] = cfg.unlocked ? 12 : 0;
-        this.maxIn = cfg.baseMaxIn || 80;
+        for (let i = 0; i < this.inputs.length; i++) {
+          this.inStock[this.inputs[i]] = cfg.unlocked ? 20 : 0;
+        }
+        this.maxIn = cfg.baseMaxIn || 120;
 
-        this.outCount = cfg.unlocked ? 8 : 0;
-        this.maxOut = cfg.baseMaxOut || 160;
+        this.outCount = cfg.unlocked ? 12 : 0;
+        this.maxOut = cfg.baseMaxOut || 220;
         this.timer = 0;
 
         this.solidRect = { x1: this.wx, y1: this.wy, x2: this.wx + this.w, y2: this.wy + this.d };
 
-        // Zonas posicionadas nas avenidas livres (sul ou oeste da estação)
         const side = cfg.zoneSide || 'west';
         if (side === 'south') {
-          this.inZone = { wx: this.wx + this.w * 0.5, wy: this.wy + this.d + 1.05, radius: 1.95 };
-          this.outZone = { wx: this.wx - 1.85, wy: this.wy + 1.35, radius: 2.15 };
+          this.inZone = { wx: this.wx + this.w * 0.5, wy: this.wy + this.d + 1.1, radius: 2.15 };
+          this.outZone = { wx: this.wx - 1.9, wy: this.wy + 1.35, radius: 2.25 };
         } else {
-          this.inZone = { wx: this.wx - 1.25, wy: this.wy + 0.75, radius: 1.95 };
-          this.outZone = { wx: this.wx - 1.25, wy: this.wy + 2.25, radius: 1.95 };
+          this.inZone = { wx: this.wx - 1.3, wy: this.wy + 0.75, radius: 2.15 };
+          this.outZone = { wx: this.wx - 1.3, wy: this.wy + 2.25, radius: 2.15 };
         }
       }
 
       upgrade() {
         this.level++;
-        this.maxIn = Math.round(80 + (this.level - 1) * 45);
-        this.maxOut = Math.round(160 + (this.level - 1) * 70);
+        this.maxIn = Math.round(120 + (this.level - 1) * 65);
+        this.maxOut = Math.round(220 + (this.level - 1) * 110);
       }
 
       needsRatio(itemType) {
-        if (!this.unlocked || !this.inputs.includes(itemType)) return 1.0;
+        if (!this.unlocked) return 1.0;
+        if (this.inputs.length === 0) return 1.0;
+        if (!this.inputs.includes(itemType)) return 1.0;
         return (this.inStock[itemType] || 0) / this.maxIn;
       }
 
@@ -1559,7 +1539,1710 @@
           if ((this.inStock[this.inputs[i]] || 0) < 1) return;
         }
 
-        const rate = (1 + (this.level - 1) * 0.32) * speedBoost;
+        const rate = (1 + (this.level - 1) * 0.36) * speedBoost;
         this.timer += dt * rate;
 
-```
+        if (this.timer >= this.baseCycle) {
+          this.timer -= this.baseCycle;
+          for (let i = 0; i < this.inputs.length; i++) {
+            const k = this.inputs[i];
+            this.inStock[k] = Math.max(0, (this.inStock[k] || 0) - 1);
+          }
+          const produced = this.baseYield + Math.floor((this.level - 1) * 1.5);
+          this.outCount = Math.min(this.maxOut, this.outCount + produced);
+        }
+      }
+
+      drawGroundZones(ctx, time) {
+        if (!this.unlocked) return;
+        if (this.inputs.length > 0) {
+          const ic = this.inputs.map(k => ITEM_ICONS[k]).join('');
+          const sumIn = this.inputs.reduce((acc, k) => acc + (this.inStock[k] || 0), 0);
+          IsoRenderer.drawDashedZone(
+            ctx, this.inZone.wx, this.inZone.wy, 1.5, 1.5,
+            '#38bdf8', time, `${ic}${sumIn}`
+          );
+        }
+        IsoRenderer.drawDashedZone(
+          ctx, this.outZone.wx, this.outZone.wy, 1.5, 1.5,
+          '#4ade80', time, `${ITEM_ICONS[this.outputType]}${this.outCount}`
+        );
+      }
+
+      drawBuilding(ctx, time) {
+        if (!this.unlocked) return;
+        const pulse = Math.sin(time * 4 + this.wx) * 2.2;
+        IsoRenderer.drawIsoBox(
+          ctx, this.wx, this.wy, this.w, this.d, 26 + pulse * 0.4,
+          this.colors.top, this.colors.left, this.colors.right, '#0f172a'
+        );
+        // Faixa LED Agri-Tech
+        IsoRenderer.drawIsoBox(
+          ctx, this.wx + 0.2, this.wy + this.d - 0.15, this.w - 0.4, 0.15, 4,
+          '#38bdf8', '#0284c7', '#0369a1', null, 18
+        );
+        IsoRenderer.drawBadge(
+          ctx, this.wx + this.w * 0.5, this.wy + this.d * 0.5, 42,
+          `${this.icon} ${this.name} Nv.${this.level}`, '#fde047'
+        );
+      }
+    }
+
+    /**
+     * Zona de Expansão por Passagem (walk-over) + Botão de Desbloqueio
+     */
+    class ExpansionPad {
+      constructor(cfg) {
+        this.id = cfg.id;
+        this.label = cfg.label;
+        this.wx = cfg.wx;
+        this.wy = cfg.wy;
+        this.w = cfg.w || 3.4;
+        this.d = cfg.d || 2.8;
+        this.cost = cfg.cost;
+        this.unlocked = false;
+        this.passProgress = 0; // 0 a 1 ao passar por cima (quando trava de pad está desligada)
+        this.expandBounds = cfg.expandBounds; // { minX, maxX, minY, maxY }
+        this.onUnlock = cfg.onUnlock;
+      }
+
+      get centerX() { return this.wx + this.w * 0.5; }
+      get centerY() { return this.wy + this.d * 0.5; }
+
+      draw(ctx, time, padLocked, money) {
+        if (this.unlocked) return;
+        const canAfford = money >= this.cost;
+        const color = padLocked ? '#94a3b8' : (canAfford ? '#4ade80' : '#fbbf24');
+        IsoRenderer.drawDashedZone(
+          ctx, this.centerX, this.centerY, this.w, this.d, color, time,
+          `${this.label} $${IsoMath.formatMoney(this.cost)}`
+        );
+
+        if (this.passProgress > 0.01) {
+          const c = IsoMath.worldToScreenOut(this.centerX, this.centerY, IsoMath._tmp);
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.75)';
+          ctx.fillRect(c.x - 28, c.y + 12, 56, 7);
+          ctx.fillStyle = '#4ade80';
+          ctx.fillRect(c.x - 27, c.y + 13, 54 * Math.min(1, this.passProgress), 5);
+        }
+      }
+    }
+
+    /**
+     * Caminhão de Venda / Exportação Tech
+     */
+    class MarketTruck {
+      constructor(wx, wy) {
+        this.homeX = wx;
+        this.homeY = wy;
+        this.wx = wx;
+        this.wy = wy;
+        this.state = 'docked'; // docked, leaving, away, returning
+        this.stateTimer = 0;
+        this.wheelAngle = 0;
+        this.zone = { wx: wx + 1.6, wy: wy + 3.1, radius: 2.35 };
+        this.solidRect = { x1: wx - 0.8, y1: wy, x2: wx + 2.4, y2: wy + 1.8 };
+      }
+
+      update(dt) {
+        if (this.state === 'docked') {
+          this.wx = this.homeX;
+          this.wy = this.homeY;
+        } else if (this.state === 'leaving') {
+          this.wx += 9.5 * dt;
+          this.wheelAngle += 12 * dt;
+          this.stateTimer += dt;
+          if (this.stateTimer >= 1.1) { this.state = 'away'; this.stateTimer = 0; }
+        } else if (this.state === 'away') {
+          this.stateTimer += dt;
+          if (this.stateTimer >= 1.4) {
+            this.state = 'returning';
+            this.stateTimer = 0;
+            this.wx = this.homeX + 10.5;
+          }
+        } else if (this.state === 'returning') {
+          this.wx = IsoMath.lerp(this.wx, this.homeX, Math.min(1, dt * 6.5));
+          this.wheelAngle += 12 * dt;
+          if (Math.abs(this.wx - this.homeX) < 0.08) {
+            this.wx = this.homeX;
+            this.state = 'docked';
+            this.stateTimer = 0;
+          }
+        }
+      }
+
+      drawGroundZone(ctx, time) {
+        if (this.state !== 'docked') return;
+        IsoRenderer.drawDashedZone(ctx, this.zone.wx, this.zone.wy, 1.9, 1.5, '#facc15', time, '💰 VENDER');
+      }
+
+      drawTruck(ctx) {
+        if (this.state === 'away') return;
+        IsoRenderer.drawIsoBox(ctx, this.wx, this.wy + 0.15, 1.8, 1.5, 18, '#f8fafc', '#cbd5e1', '#94a3b8', '#0f172a');
+        IsoRenderer.drawIsoBox(ctx, this.wx + 1.8, this.wy + 0.25, 0.95, 1.3, 13, '#38bdf8', '#0284c7', '#0369a1', '#0f172a');
+        IsoRenderer.drawWheel3D(ctx, this.wx + 0.5, this.wy + 1.65, 6.5, this.wheelAngle);
+        IsoRenderer.drawWheel3D(ctx, this.wx + 2.2, this.wy + 1.65, 6.5, this.wheelAngle);
+        IsoRenderer.drawBadge(ctx, this.wx + 1.35, this.wy + 0.9, 34, '🚚 EXPORT TECH', '#86efac');
+      }
+    }
+
+    // ============================================================================
+    // 7. TATI (JOGADORA), AJUDANTES IA (FASE 25+ CORRIGIDA) & DRONES AGRI-TECH
+    // ============================================================================
+    class PlayerTati {
+      constructor(wx, wy) {
+        this.wx = wx; this.wy = wy;
+        this.vx = 0; this.vy = 0;
+        this.facing = 1;
+        this.walkCycle = 0;
+        this.bag = new ItemBag();
+        this.baseSpeed = 6.2;
+        this.baseCap = 18;
+      }
+
+      getSpeed(speedLvl, synergyMult) {
+        return (this.baseSpeed + (speedLvl - 1) * 0.75) * synergyMult;
+      }
+
+      getMaxCap(capLvl, synergyMult) {
+        return Math.round((this.baseCap + (capLvl - 1) * 14) * synergyMult);
+      }
+
+      draw(ctx, time) {
+        const p = IsoMath.worldToScreenOut(this.wx, this.wy, IsoMath._tmp);
+        const moving = Math.hypot(this.vx, this.vy) > 0.25;
+        const bob = moving ? Math.abs(Math.sin(this.walkCycle)) * 4 : Math.sin(time * 2.5) * 1;
+        const sway = moving ? Math.sin(this.walkCycle) * 3 : 0;
+
+        IsoRenderer.drawBackStack(ctx, p.x - this.facing * 7, p.y - 22 - bob, this.bag, sway);
+
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.32)';
+        ctx.beginPath(); ctx.ellipse(p.x, p.y + 1, 13, 6.5, 0, 0, 6.283); ctx.fill();
+
+        const legSwing = moving ? Math.sin(this.walkCycle) * 5 : 0;
+        ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 4.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p.x - 3.5, p.y - 10 - bob); ctx.lineTo(p.x - 3.5 + legSwing, p.y - 1); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(p.x + 3.5, p.y - 10 - bob); ctx.lineTo(p.x + 3.5 - legSwing, p.y - 1); ctx.stroke();
+
+        // Macacão Tech da Tati
+        ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.roundRect(p.x - 7.5, p.y - 22 - bob, 15, 13, 4); ctx.fill(); ctx.stroke();
+
+        // Cabeça + Chapéu de Sol Agri-Tech
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath(); ctx.arc(p.x, p.y - 29 - bob, 7.5, 0, 6.283); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.ellipse(p.x, p.y - 34 - bob, 11.5, 4, 0, 0, 6.283); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0ea5e9';
+        ctx.beginPath(); ctx.arc(p.x, p.y - 36 - bob, 6, 3.14, 6.283); ctx.fill();
+      }
+    }
+
+    /**
+     * Ajudante IA com Logística Anti-Travamento para Fase 25+
+     * - Nunca fica preso apenas acumulando suprimentos.
+     * - Em fases >= 25, o lote de entrega escala ainda mais forte para manter todas
+     *   as estações e caminhões abastecidos sem zerar rápido.
+     */
+    class HelperWorker {
+      constructor(id, wx, wy, navGrid) {
+        this.id = id;
+        this.wx = wx; this.wy = wy;
+        this.vx = 0; this.vy = 0;
+        this.facing = 1;
+        this.walkCycle = Math.random() * 6;
+        this.bag = new ItemBag();
+        this.navGrid = navGrid;
+
+        this.pathX = new Float32Array(80);
+        this.pathY = new Float32Array(80);
+        this.pathLen = 0;
+        this.pathIdx = 0;
+        this.repathCooldown = 0;
+        this.collectTimer = 0;
+        this.stuckTimer = 0;
+        this.lastCheckX = wx;
+        this.lastCheckY = wy;
+        this.state = 'seek_supply'; // seek_supply, deliver_station, sell_truck
+        this.targetX = wx;
+        this.targetY = wy;
+        this.targetStation = null;
+        this.modeBadge = '🌾';
+      }
+
+      getMaxCap(workerCapLvl, phase, synergyMult) {
+        const phaseBonus = phase >= 25 ? (phase - 24) * 4 : phase * 2;
+        return Math.round((24 + (workerCapLvl - 1) * 20 + phaseBonus) * synergyMult);
+      }
+
+      getSpeed(workerSpeedLvl, phase, synergyMult) {
+        const phaseBoost = Math.min(2.6, phase * 0.045);
+        return (5.0 + (workerSpeedLvl - 1) * 0.65 + phaseBoost) * synergyMult;
+      }
+
+      getBatchSize(workerBatchLvl, phase) {
+        const phaseScale = phase >= 25 ? 10 + (phase - 24) * 3 : 6 + phase;
+        return Math.max(8, (workerBatchLvl - 1) * 6 + phaseScale);
+      }
+
+      setGoal(gx, gy, force = false) {
+        if (!force && IsoMath.dist(this.targetX, this.targetY, gx, gy) < 0.75 && this.pathIdx < this.pathLen) return;
+        this.targetX = gx;
+        this.targetY = gy;
+        this.pathLen = this.navGrid.computePath(this.wx, this.wy, gx, gy, this.pathX, this.pathY);
+        this.pathIdx = 0;
+        this.repathCooldown = 0.35;
+      }
+
+      followPath(dt, speed) {
+        if (this.pathIdx >= this.pathLen) {
+          this.vx = 0; this.vy = 0;
+          return true;
+        }
+        const tx = this.pathX[this.pathIdx];
+        const ty = this.pathY[this.pathIdx];
+        const dx = tx - this.wx;
+        const dy = ty - this.wy;
+        const d = Math.hypot(dx, dy);
+        if (d < 0.25) {
+          this.pathIdx++;
+          return this.pathIdx >= this.pathLen;
+        }
+        this.vx = (dx / d) * speed;
+        this.vy = (dy / d) * speed;
+        this.wx += this.vx * dt;
+        this.wy += this.vy * dt;
+        if (Math.abs(this.vx - this.vy) > 0.1) this.facing = (this.vx - this.vy) >= 0 ? 1 : -1;
+        this.walkCycle += dt * (speed * 2.1);
+
+        this.stuckTimer += dt;
+        if (this.stuckTimer >= 0.9) {
+          if (IsoMath.dist(this.wx, this.wy, this.lastCheckX, this.lastCheckY) < 0.25) {
+            this.setGoal(this.targetX, this.targetY, true);
+          }
+          this.lastCheckX = this.wx;
+          this.lastCheckY = this.wy;
+          this.stuckTimer = 0;
+        }
+        return false;
+      }
+
+      findBestStationToSupply(stations, itemType) {
+        let best = null;
+        let bestScore = Infinity;
+        for (let i = 0; i < stations.length; i++) {
+          const st = stations[i];
+          if (!st.unlocked || !st.inputs.includes(itemType)) continue;
+          const space = st.spaceFor(itemType);
+          if (space <= 0) continue;
+          const ratio = st.needsRatio(itemType);
+          const dist = IsoMath.dist(this.wx, this.wy, st.inZone.wx, st.inZone.wy);
+          // Prioriza estações com estoque baixo e próximas
+          const score = ratio * 18 + dist * 0.35;
+          if (score < bestScore) { bestScore = score; best = st; }
+        }
+        return best;
+      }
+
+      findBestOutputStation(stations) {
+        let best = null;
+        let bestCount = 3;
+        for (let i = 0; i < stations.length; i++) {
+          const st = stations[i];
+          if (!st.unlocked || st.outCount <= bestCount) continue;
+          bestCount = st.outCount;
+          best = st;
+        }
+        return best;
+      }
+
+      updateAI(dt, game) {
+        const cap = this.getMaxCap(game.upgrades.workerCap, game.phase, game.synergyMult);
+        const speed = this.getSpeed(game.upgrades.workerSpeed, game.phase, game.synergyMult);
+        const batch = this.getBatchSize(game.upgrades.workerBatch, game.phase);
+
+        this.repathCooldown = Math.max(0, this.repathCooldown - dt);
+        if (this.bag.total > 0) this.collectTimer += dt;
+        else this.collectTimer = 0;
+
+        // Verifica se alguma estação desbloqueada precisa desesperadamente de insumos
+        let urgentStation = null;
+        let urgentItem = null;
+        for (let i = 0; i < game.stations.length; i++) {
+          const st = game.stations[i];
+          if (!st.unlocked) continue;
+          for (let k = 0; k < st.inputs.length; k++) {
+            const inp = st.inputs[k];
+            if (this.bag.get(inp) > 0 && st.needsRatio(inp) < 0.72) {
+              urgentStation = st;
+              urgentItem = inp;
+              break;
+            }
+          }
+          if (urgentStation) break;
+        }
+
+        const shouldDeliverNow =
+          urgentStation !== null ||
+          this.bag.total >= Math.max(6, Math.floor(cap * 0.45)) ||
+          (this.bag.total >= 4 && this.collectTimer >= 1.5);
+
+        if (shouldDeliverNow && this.state !== 'sell_truck') {
+          if (urgentStation) {
+            this.state = 'deliver_station';
+            this.targetStation = urgentStation;
+            this.modeBadge = '🚚';
+            this.setGoal(urgentStation.inZone.wx, urgentStation.inZone.wy);
+          } else {
+            // Procura qualquer item na mochila que sirva em alguma estação
+            let matchedSt = null;
+            for (let k = 0; k < ITEM_KEYS.length; k++) {
+              const t = ITEM_KEYS[k];
+              if (this.bag.get(t) > 0) {
+                const st = this.findBestStationToSupply(game.stations, t);
+                if (st) { matchedSt = st; break; }
+              }
+            }
+            if (matchedSt) {
+              this.state = 'deliver_station';
+              this.targetStation = matchedSt;
+              this.modeBadge = '🚚';
+              this.setGoal(matchedSt.inZone.wx, matchedSt.inZone.wy);
+            } else if (game.truck.state === 'docked') {
+              this.state = 'sell_truck';
+              this.modeBadge = '💰';
+              this.setGoal(game.truck.zone.wx, game.truck.zone.wy);
+            }
+          }
+        } else if (this.bag.total === 0 && this.state !== 'seek_supply') {
+          this.state = 'seek_supply';
+          this.collectTimer = 0;
+        }
+
+        if (this.state === 'deliver_station') {
+          if (!this.targetStation || !this.targetStation.unlocked) {
+            this.state = 'seek_supply';
+            return;
+          }
+          this.setGoal(this.targetStation.inZone.wx, this.targetStation.inZone.wy);
+          const arrived = this.followPath(dt, speed);
+          if (arrived || IsoMath.dist(this.wx, this.wy, this.targetStation.inZone.wx, this.targetStation.inZone.wy) < 1.35) {
+            let deliveredAny = false;
+            for (let k = 0; k < this.targetStation.inputs.length; k++) {
+              const inp = this.targetStation.inputs[k];
+              const have = this.bag.get(inp);
+              const space = this.targetStation.spaceFor(inp);
+              if (have > 0 && space > 0) {
+                const moveQty = Math.min(have, space, batch);
+                this.bag.remove(inp, moveQty);
+                this.targetStation.inStock[inp] = (this.targetStation.inStock[inp] || 0) + moveQty;
+                game.flyingPool.spawn(this.wx, this.wy, this.targetStation.wx + 1.2, this.targetStation.wy + 1.2, inp);
+                deliveredAny = true;
+              }
+            }
+            if (deliveredAny) {
+              this.collectTimer = 0;
+              // Se ainda tem itens e outra estação precisa, vai direto para ela
+              let nextSt = null;
+              for (let k = 0; k < ITEM_KEYS.length; k++) {
+                const t = ITEM_KEYS[k];
+                if (this.bag.get(t) > 0) {
+                  nextSt = this.findBestStationToSupply(game.stations, t);
+                  if (nextSt) break;
+                }
+              }
+              if (nextSt) {
+                this.targetStation = nextSt;
+                this.setGoal(nextSt.inZone.wx, nextSt.inZone.wy, true);
+              } else if (this.bag.total > 0 && game.truck.state === 'docked') {
+                this.state = 'sell_truck';
+                this.modeBadge = '💰';
+                this.setGoal(game.truck.zone.wx, game.truck.zone.wy, true);
+              } else {
+                this.state = 'seek_supply';
+              }
+            } else {
+              this.state = 'seek_supply';
+            }
+          }
+          return;
+        }
+
+        if (this.state === 'sell_truck') {
+          if (this.bag.total === 0) {
+            this.state = 'seek_supply';
+            return;
+          }
+          if (game.truck.state === 'docked') {
+            this.setGoal(game.truck.zone.wx, game.truck.zone.wy);
+            const arrived = this.followPath(dt, speed);
+            if (arrived || IsoMath.dist(this.wx, this.wy, game.truck.zone.wx, game.truck.zone.wy) < 1.45) {
+              game.sellBag(this.bag, this.wx, this.wy, false);
+              this.collectTimer = 0;
+              this.state = 'seek_supply';
+            }
+          } else {
+            this.state = 'seek_supply';
+          }
+          return;
+        }
+
+        // Estado seek_supply: busca o recurso mais útil no momento
+        this.modeBadge = '🌾';
+        const outSt = this.findBestOutputStation(game.stations);
+        if (outSt && this.bag.total < cap) {
+          this.setGoal(outSt.outZone.wx, outSt.outZone.wy);
+          const arrived = this.followPath(dt, speed);
+          if (arrived || IsoMath.dist(this.wx, this.wy, outSt.outZone.wx, outSt.outZone.wy) < 1.4) {
+            const takeQty = Math.min(outSt.outCount, cap - this.bag.total, batch);
+            if (takeQty > 0) {
+              outSt.outCount -= takeQty;
+              this.bag.add(outSt.outputType, takeQty, cap);
+              game.flyingPool.spawn(outSt.outZone.wx, outSt.outZone.wy, this.wx, this.wy, outSt.outputType);
+              this.collectTimer = 0;
+              return;
+            }
+          }
+        }
+
+        // Caso contrário, colhe milho maduro no campo
+        let ripeStalk = null;
+        let bestDist = Infinity;
+        for (let i = 0; i < game.cornField.stalks.length; i++) {
+          const st = game.cornField.stalks[i];
+          if (!st.isRipe) continue;
+          const d = IsoMath.dist(this.wx, this.wy, st.wx, st.wy);
+          if (d < bestDist) { bestDist = d; ripeStalk = st; }
+        }
+
+        if (ripeStalk && this.bag.total < cap) {
+          this.setGoal(ripeStalk.wx, ripeStalk.wy);
+          const arrived = this.followPath(dt, speed);
+          if (arrived || bestDist < 1.15) {
+            if (ripeStalk.harvest()) {
+              const yieldQty = 1 + Math.floor((game.upgrades.playerHarvest - 1) * 0.5) + (game.phase >= 25 ? 2 : 0);
+              this.bag.add('corn', yieldQty, cap);
+              game.particlePool.spawn(ripeStalk.wx, ripeStalk.wy, 0.8, '#facc15', 2);
+            }
+          }
+        } else if (this.bag.total > 0 && game.truck.state === 'docked') {
+          this.state = 'sell_truck';
+          this.modeBadge = '💰';
+          this.setGoal(game.truck.zone.wx, game.truck.zone.wy, true);
+        }
+      }
+
+      draw(ctx, time) {
+        const p = IsoMath.worldToScreenOut(this.wx, this.wy, IsoMath._tmp);
+        const moving = Math.hypot(this.vx, this.vy) > 0.2;
+        const bob = moving ? Math.abs(Math.sin(this.walkCycle)) * 3.5 : Math.sin(time * 2.2) * 0.8;
+        const sway = moving ? Math.sin(this.walkCycle) * 2.5 : 0;
+
+        IsoRenderer.drawBackStack(ctx, p.x - this.facing * 6, p.y - 20 - bob, this.bag, sway);
+
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.28)';
+        ctx.beginPath(); ctx.ellipse(p.x, p.y + 1, 11, 5.5, 0, 0, 6.283); ctx.fill();
+
+        ctx.fillStyle = '#0f766e'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.roundRect(p.x - 6.5, p.y - 19 - bob, 13, 12, 3.5); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath(); ctx.arc(p.x, p.y - 25 - bob, 6.8, 0, 6.283); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.roundRect(p.x - 7, p.y - 31 - bob, 14, 4.5, 2); ctx.fill(); ctx.stroke();
+
+        IsoRenderer.drawBadge(ctx, this.wx, this.wy, 39 + bob, `🤖 ${this.modeBadge}`, '#7dd3fc');
+      }
+    }
+
+    /**
+     * Drone Agri-Tech 2.5D: voa alto (sem colisão no solo) e acelera coleta + entrega!
+     */
+    class AgriDrone {
+      constructor(id, wx, wy) {
+        this.id = id;
+        this.wx = wx; this.wy = wy;
+        this.wz = 2.6;
+        this.rotorAngle = 0;
+        this.actionTimer = 0;
+      }
+
+      update(dt, game) {
+        this.rotorAngle += dt * 26;
+        this.actionTimer += dt * (1 + game.upgrades.dronePower * 0.28);
+
+        // Orbitar suavemente sobre áreas produtivas
+        const angle = this.rotorAngle * 0.04 + this.id * 2.1;
+        const targetX = game.cornField.anchorX - 2.2 + Math.cos(angle) * 3.8;
+        const targetY = game.cornField.anchorY - 2.2 + Math.sin(angle) * 3.8;
+        this.wx = IsoMath.lerp(this.wx, targetX, Math.min(1, dt * 3.2));
+        this.wy = IsoMath.lerp(this.wy, targetY, Math.min(1, dt * 3.2));
+
+        const interval = Math.max(0.45, 1.35 - game.upgrades.dronePower * 0.14);
+        if (this.actionTimer >= interval) {
+          this.actionTimer = 0;
+          // Colhe automaticamente um pé maduro e abastece a estação mais carente
+          let harvested = false;
+          for (let i = 0; i < game.cornField.stalks.length; i++) {
+            const st = game.cornField.stalks[i];
+            if (st.isRipe && st.harvest()) {
+              harvested = true;
+              break;
+            }
+          }
+          if (harvested) {
+            const qty = 2 + game.upgrades.dronePower + Math.floor(game.phase * 0.25);
+            let targetSt = null;
+            let lowestRatio = 1.1;
+            for (let i = 0; i < game.stations.length; i++) {
+              const s = game.stations[i];
+              if (!s.unlocked || !s.inputs.includes('corn')) continue;
+              const r = s.needsRatio('corn');
+              if (r < lowestRatio) { lowestRatio = r; targetSt = s; }
+            }
+            if (targetSt && targetSt.spaceFor('corn') > 0) {
+              const added = Math.min(qty, targetSt.spaceFor('corn'));
+              targetSt.inStock.corn = (targetSt.inStock.corn || 0) + added;
+              game.flyingPool.spawn(this.wx, this.wy, targetSt.wx + 1, targetSt.wy + 1, 'corn');
+            } else {
+              game.player.bag.add('corn', Math.min(qty, 4), game.player.getMaxCap(game.upgrades.playerCap, game.synergyMult));
+            }
+          }
+        }
+      }
+
+      draw(ctx, time) {
+        const p = IsoMath.worldToScreenOut(this.wx, this.wy, IsoMath._tmp);
+        const hover = Math.sin(time * 5 + this.id) * 3;
+        const sy = p.y - this.wz * 18 + hover;
+
+        // Sombra no solo
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.18)';
+        ctx.beginPath(); ctx.ellipse(p.x, p.y + 1, 10, 5, 0, 0, 6.283); ctx.fill();
+
+        // Corpo do Drone Tech
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.roundRect(p.x - 10, sy - 5, 20, 10, 4); ctx.fill(); ctx.stroke();
+
+        // Hélice superior
+        const span = Math.cos(this.rotorAngle) * 14;
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(p.x - span, sy - 8); ctx.lineTo(p.x + span, sy - 8); ctx.stroke();
+      }
+    }
+
+    // ============================================================================
+    // 8. CONTROLADOR PRINCIPAL DO JOGO — FAZENDINHA TATI
+    // ============================================================================
+    class FazendinhaTatiGame {
+      constructor() {
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d', { alpha: false });
+        this.sound = new SoundFX();
+
+        this.width = 0;
+        this.height = 0;
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.time = 0;
+        this.lastFrameTime = performance.now();
+
+        this.zoom = 0.86;
+        this.zoomIndex = 0;
+        this.zoomLevels = [0.86, 1.05, 0.70];
+        this.camX = 0;
+        this.camY = 0;
+        this.padLocked = true;
+
+        this.bounds = { minX: -12, maxX: 14, minY: -12, maxY: 14 };
+        this.navGrid = new FastNavGrid(-26, 28, -26, 28);
+
+        this.money = 120;
+        this.totalEarned = 0;
+        this.phase = 1;
+        this.synergyMult = 1.0;
+
+        this.upgrades = {
+          playerSpeed: 1,
+          playerCap: 1,
+          playerHarvest: 1,
+          workerCount: 2,
+          workerSpeed: 1,
+          workerCap: 1,
+          workerBatch: 1,
+          droneCount: 1,
+          dronePower: 1,
+          fieldLevel: 1,
+          globalSpeed: 1
+        };
+
+        this.achievements = {
+          firstHarvest: false,
+          millionaire: false,
+          phase10: false,
+          phase25: false,
+          techMaster: false,
+          megaFleet: false
+        };
+
+        this.cornField = new CornField(-3.5, -3.5);
+        this.cornField.rebuildStalks();
+
+        this.stations = [
+          new ProcessingStation({
+            id: 'coop1', name: 'Galinheiro 1', icon: '🐔',
+            wx: 1.5, wy: -5.5, w: 3.2, d: 2.6, unlocked: true,
+            inputs: ['corn'], outputType: 'egg', baseYield: 2, baseCycle: 1.1,
+            colors: { top: '#f8fafc', left: '#e2e8f0', right: '#cbd5e1' },
+            zoneSide: 'west'
+          }),
+          new ProcessingStation({
+            id: 'dairy1', name: 'Leiteria Tech', icon: '🐄',
+            wx: 1.5, wy: -1.5, w: 3.2, d: 2.6, unlocked: false,
+            inputs: ['corn'], outputType: 'milk', baseYield: 2, baseCycle: 1.25,
+            colors: { top: '#e0f2fe', left: '#bae6fd', right: '#7dd3fc' },
+            zoneSide: 'west'
+          }),
+          new ProcessingStation({
+            id: 'bakery1', name: 'Padaria Tati', icon: '🎂',
+            wx: 6.2, wy: -5.5, w: 3.3, d: 2.7, unlocked: false,
+            inputs: ['corn', 'egg'], outputType: 'cake', baseYield: 2, baseCycle: 1.35,
+            colors: { top: '#fef3c7', left: '#fde68a', right: '#fcd34d' },
+            zoneSide: 'west'
+          }),
+          new ProcessingStation({
+            id: 'cheese1', name: 'Queijaria Lab', icon: '🧀',
+            wx: 6.2, wy: -1.5, w: 3.3, d: 2.7, unlocked: false,
+            inputs: ['milk'], outputType: 'cheese', baseYield: 2, baseCycle: 1.4,
+            colors: { top: '#fef08a', left: '#facc15', right: '#eab308' },
+            zoneSide: 'west'
+          }),
+          new ProcessingStation({
+            id: 'berryLab', name: 'Estufa Berry', icon: '🍓',
+            wx: -8.5, wy: 2.2, w: 3.2, d: 2.6, unlocked: false,
+            inputs: ['corn'], outputType: 'berry', baseYield: 2, baseCycle: 1.25,
+            colors: { top: '#ffe4e6', left: '#fecdd3', right: '#fda4af' },
+            zoneSide: 'south'
+          }),
+          new ProcessingStation({
+            id: 'juiceLab', name: 'Usina Sucos', icon: '🧃',
+            wx: -3.8, wy: 2.2, w: 3.2, d: 2.6, unlocked: false,
+            inputs: ['berry'], outputType: 'juice', baseYield: 2, baseCycle: 1.35,
+            colors: { top: '#fce7f3', left: '#fbcfe8', right: '#f9a8d4' },
+            zoneSide: 'south'
+          }),
+          new ProcessingStation({
+            id: 'bioLab', name: 'Bio-Lab Tati', icon: '🧬',
+            wx: 1.2, wy: 2.2, w: 3.5, d: 2.8, unlocked: false,
+            inputs: ['cake', 'cheese'], outputType: 'bio', baseYield: 2, baseCycle: 1.5,
+            colors: { top: '#d1fae5', left: '#a7f3d0', right: '#6ee7b7' },
+            zoneSide: 'south'
+          })
+        ];
+
+        this.truck = new MarketTruck(6.2, 3.2);
+        this.player = new PlayerTati(-1.5, -1.5);
+
+        this.workers = [];
+        this.drones = [];
+        this.syncWorkersAndDrones();
+
+        this.expansions = [
+          new ExpansionPad({
+            id: 'exp_east', label: 'EXPANDIR LESTE',
+            wx: 10.2, wy: -4.2, w: 3.0, d: 3.0, cost: 350,
+            expandBounds: { maxX: 18 },
+            onUnlock: () => this.unlockStationById('dairy1')
+          }),
+          new ExpansionPad({
+            id: 'exp_south', label: 'EXPANDIR SUL',
+            wx: -2.0, wy: 6.2, w: 3.2, d: 3.0, cost: 850,
+            expandBounds: { maxY: 18 },
+            onUnlock: () => this.unlockStationById('berryLab')
+          }),
+          new ExpansionPad({
+            id: 'exp_north', label: 'EXPANDIR NORTE',
+            wx: -4.0, wy: -10.5, w: 3.2, d: 3.0, cost: 1600,
+            expandBounds: { minY: -17 },
+            onUnlock: () => this.unlockStationById('bakery1')
+          }),
+          new ExpansionPad({
+            id: 'exp_west', label: 'EXPANDIR OESTE',
+            wx: -11.5, wy: -3.5, w: 3.2, d: 3.2, cost: 2800,
+            expandBounds: { minX: -17 },
+            onUnlock: () => this.unlockStationById('bioLab')
+          })
+        ];
+
+        this.particlePool = new ParticlePool(70);
+        this.flyingPool = new FlyingItemPool(60);
+        this.textPool = new FloatingTextPool(30);
+        this.renderQueue = new PreallocatedRenderQueue(320);
+
+        this.keys = {};
+        this.pointerActive = false;
+        this.pointerStartX = 0;
+        this.pointerStartY = 0;
+        this.pointerCurrX = 0;
+        this.pointerCurrY = 0;
+
+        this.hudDirty = true;
+        this.uiSyncTimer = 0;
+        this.autoSaveTimer = 0;
+        this.activeTab = 'player';
+        this.bannerTimeout = null;
+        this.toastTimeout = null;
+
+        this.rebuildNavGrid();
+        this.loadFromCache();
+        this.bindEvents();
+        this.resize();
+        this.updateUI();
+        this.showToast('Bem-vinda à Fazendinha Tati! IA Fase 25+ e Cache prontos.');
+
+        requestAnimationFrame((t) => this.loop(t));
+      }
+
+      // ==========================================================================
+      // EXPANSÃO SEGURA COM EVACUATE AREA & PASSAGEM POR CIMA
+      // ==========================================================================
+      evacuateArea(rect) {
+        const margin = 0.85;
+        const pushOut = (ent) => {
+          if (ent.wx > rect.x1 - margin && ent.wx < rect.x2 + margin && ent.wy > rect.y1 - margin && ent.wy < rect.y2 + margin) {
+            const dLeft = Math.abs(ent.wx - (rect.x1 - margin));
+            const dRight = Math.abs((rect.x2 + margin) - ent.wx);
+            const dTop = Math.abs(ent.wy - (rect.y1 - margin));
+            const dBot = Math.abs((rect.y2 + margin) - ent.wy);
+            const m = Math.min(dLeft, dRight, dTop, dBot);
+            if (m === dLeft) ent.wx = rect.x1 - margin;
+            else if (m === dRight) ent.wx = rect.x2 + margin;
+            else if (m === dTop) ent.wy = rect.y1 - margin;
+            else ent.wy = rect.y2 + margin;
+          }
+        };
+        pushOut(this.player);
+        for (let i = 0; i < this.workers.length; i++) pushOut(this.workers[i]);
+      }
+
+      rebuildNavGrid() {
+        const rects = [this.truck.solidRect];
+        for (let i = 0; i < this.stations.length; i++) {
+          if (this.stations[i].unlocked) rects.push(this.stations[i].solidRect);
+        }
+        this.navGrid.rebuild(rects, this.bounds);
+      }
+
+      unlockStationById(id) {
+        for (let i = 0; i < this.stations.length; i++) {
+          const st = this.stations[i];
+          if (st.id === id && !st.unlocked) {
+            st.unlocked = true;
+            for (let k = 0; k < st.inputs.length; k++) st.inStock[st.inputs[k]] = 20;
+            st.outCount = 12;
+            this.evacuateArea(st.solidRect);
+            this.rebuildNavGrid();
+            this.showToast(`🏭 ${st.name} ativada na Fazendinha Tati!`);
+            return true;
+          }
+        }
+        return false;
+      }
+
+      unlockExpansion(pad, byPass = false) {
+        if (pad.unlocked) return;
+        if (this.money < pad.cost) {
+          if (!byPass) this.showToast(`Faltam $${IsoMath.formatMoney(pad.cost - this.money)} para expandir!`);
+          return;
+        }
+        this.money -= pad.cost;
+        if (pad.expandBounds) {
+          if (pad.expandBounds.minX !== undefined) this.bounds.minX = Math.min(this.bounds.minX, pad.expandBounds.minX);
+          if (pad.expandBounds.maxX !== undefined) this.bounds.maxX = Math.max(this.bounds.maxX, pad.expandBounds.maxX);
+          if (pad.expandBounds.minY !== undefined) this.bounds.minY = Math.min(this.bounds.minY, pad.expandBounds.minY);
+          if (pad.expandBounds.maxY !== undefined) this.bounds.maxY = Math.max(this.bounds.maxY, pad.expandBounds.maxY);
+        }
+        pad.unlocked = true;
+        pad.passProgress = 0;
+        if (pad.onUnlock) pad.onUnlock();
+        this.rebuildNavGrid();
+        this.sound.playUpgrade();
+        this.textPool.spawn(pad.centerX, pad.centerY, 1.5, '🗺️ ÁREA EXPANDIDA!', '#38bdf8', 1.2);
+        this.hudDirty = true;
+        this.saveToCache(true);
+      }
+
+      // ==========================================================================
+      // SINCRONIZAÇÃO DE AJUDANTES IA & DRONES (LIMITE SAUDÁVEL SEM OVERLOAD)
+      // ==========================================================================
+      syncWorkersAndDrones() {
+        const targetW = Math.min(8, this.upgrades.workerCount);
+        while (this.workers.length < targetW) {
+          const idx = this.workers.length;
+          this.workers.push(new HelperWorker(idx, -2.2 + idx * 0.9, -1.8, this.navGrid));
+        }
+        while (this.workers.length > targetW) this.workers.pop();
+
+        const targetD = Math.min(4, this.upgrades.droneCount);
+        while (this.drones.length < targetD) {
+          const idx = this.drones.length;
+          this.drones.push(new AgriDrone(idx, -3 + idx * 1.5, -3));
+        }
+        while (this.drones.length > targetD) this.drones.pop();
+      }
+
+      recalculatePhaseAndSynergy() {
+        const calcPhase = Math.max(1, Math.floor(1 + Math.log10(Math.max(1, this.totalEarned + 10)) * 5.2));
+        if (calcPhase > this.phase) {
+          this.phase = calcPhase;
+          this.synergyMult = 1 + (this.phase - 1) * 0.04;
+          this.sound.playLevelUp();
+          this.showPhaseBanner(`FASE ${this.phase} ALCANÇADA!`, `Lote IA e Sinergia Tech em ${Math.round(this.synergyMult * 100)}%!`);
+        } else {
+          this.synergyMult = 1 + (this.phase - 1) * 0.04;
+        }
+        this.checkAchievements();
+      }
+
+      checkAchievements() {
+        let changed = false;
+        if (this.totalEarned >= 50 && !this.achievements.firstHarvest) { this.achievements.firstHarvest = true; changed = true; }
+        if (this.totalEarned >= 1000000 && !this.achievements.millionaire) { this.achievements.millionaire = true; changed = true; }
+        if (this.phase >= 10 && !this.achievements.phase10) { this.achievements.phase10 = true; changed = true; }
+        if (this.phase >= 25 && !this.achievements.phase25) { this.achievements.phase25 = true; changed = true; }
+        if (this.upgrades.dronePower >= 4 && !this.achievements.techMaster) { this.achievements.techMaster = true; changed = true; }
+        if (this.upgrades.workerCount >= 5 && !this.achievements.megaFleet) { this.achievements.megaFleet = true; changed = true; }
+        if (changed) {
+          this.sound.playUpgrade();
+          this.showToast('🏆 Nova Conquista permanente desbloqueada na Fazendinha Tati!');
+          this.saveAchievements();
+        }
+      }
+
+      getAchievementBonusMult() {
+        let unlocked = 0;
+        for (const k in this.achievements) {
+          if (this.achievements[k]) unlocked++;
+        }
+        return 1 + unlocked * 0.08;
+      }
+
+      // ==========================================================================
+      // VENDA DE MOCHILA & INTERAÇÕES NO CHÃO
+      // ==========================================================================
+      sellBag(bag, wx, wy, playAudio = true) {
+        if (bag.total <= 0) return 0;
+        let gross = 0;
+        for (let i = 0; i < ITEM_KEYS.length; i++) {
+          const k = ITEM_KEYS[i];
+          const c = bag.counts[k];
+          if (c > 0) gross += c * ITEM_PRICES[k];
+        }
+        const mult = this.getAchievementBonusMult() * (1 + (this.phase - 1) * 0.05);
+        const earned = Math.max(1, Math.round(gross * mult));
+        bag.clear();
+        this.money += earned;
+        this.totalEarned += earned;
+        if (playAudio) this.sound.playCash();
+        this.textPool.spawn(wx, wy, 1.2, `+$${IsoMath.formatMoney(earned)}`, '#4ade80', 1.15);
+        this.recalculatePhaseAndSynergy();
+        this.hudDirty = true;
+        return earned;
+      }
+
+      handleWorldInteractions(dt) {
+        const pCap = this.player.getMaxCap(this.upgrades.playerCap, this.synergyMult);
+
+        // 1. Colheita de milho pela Tati
+        if (this.player.bag.total < pCap) {
+          const hAmount = 1 + Math.floor((this.upgrades.playerHarvest - 1) * 0.65);
+          for (let i = 0; i < this.cornField.stalks.length; i++) {
+            const st = this.cornField.stalks[i];
+            if (!st.isRipe) continue;
+            if (IsoMath.dist(this.player.wx, this.player.wy, st.wx, st.wy) < 1.25 && st.harvest()) {
+              this.player.bag.add('corn', hAmount, pCap);
+              this.flyingPool.spawn(st.wx, st.wy, this.player.wx, this.player.wy, 'corn');
+              this.particlePool.spawn(st.wx, st.wy, 0.7, '#facc15', 2);
+              this.sound.playHarvest();
+              this.hudDirty = true;
+              if (this.player.bag.total >= pCap) break;
+            }
+          }
+        }
+
+        // 2. Zonas de entrada e saída das Estações
+        for (let i = 0; i < this.stations.length; i++) {
+          const st = this.stations[i];
+          if (!st.unlocked) continue;
+
+          // Entregar insumos da Tati na estação
+          if (st.inputs.length > 0 && IsoMath.dist(this.player.wx, this.player.wy, st.inZone.wx, st.inZone.wy) < st.inZone.radius) {
+            for (let k = 0; k < st.inputs.length; k++) {
+              const inp = st.inputs[k];
+              const have = this.player.bag.get(inp);
+              const space = st.spaceFor(inp);
+              if (have > 0 && space > 0) {
+                const moveQty = Math.min(have, space, 6);
+                this.player.bag.remove(inp, moveQty);
+                st.inStock[inp] = (st.inStock[inp] || 0) + moveQty;
+                this.flyingPool.spawn(this.player.wx, this.player.wy, st.wx + 1, st.wy + 1, inp);
+                this.sound.playDrop();
+                this.hudDirty = true;
+              }
+            }
+          }
+
+          // Coletar produção pronta da estação
+          if (st.outCount > 0 && this.player.bag.total < pCap && IsoMath.dist(this.player.wx, this.player.wy, st.outZone.wx, st.outZone.wy) < st.outZone.radius) {
+            const takeQty = Math.min(st.outCount, pCap - this.player.bag.total, 6);
+            if (takeQty > 0) {
+              st.outCount -= takeQty;
+              this.player.bag.add(st.outputType, takeQty, pCap);
+              this.flyingPool.spawn(st.outZone.wx, st.outZone.wy, this.player.wx, this.player.wy, st.outputType);
+              this.sound.playPop();
+              this.hudDirty = true;
+            }
+          }
+        }
+
+        // 3. Venda no Caminhão Export Tech
+        if (this.truck.state === 'docked' && this.player.bag.total > 0) {
+          if (IsoMath.dist(this.player.wx, this.player.wy, this.truck.zone.wx, this.truck.zone.wy) < this.truck.zone.radius) {
+            this.sellBag(this.player.bag, this.truck.zone.wx, this.truck.zone.wy, true);
+            this.truck.state = 'leaving';
+            this.truck.stateTimer = 0;
+          }
+        }
+
+        // 4. Expansão em lugares que passamos por cima (quando 🛡️ destravado)
+        if (!this.padLocked) {
+          for (let i = 0; i < this.expansions.length; i++) {
+            const pad = this.expansions[i];
+            if (pad.unlocked) continue;
+            if (IsoMath.dist(this.player.wx, this.player.wy, pad.centerX, pad.centerY) < 1.9) {
+              pad.passProgress += dt * 1.45;
+              if (pad.passProgress >= 1.0) {
+                this.unlockExpansion(pad, true);
+              }
+            } else {
+              pad.passProgress = Math.max(0, pad.passProgress - dt * 0.8);
+            }
+          }
+        }
+      }
+
+      // ==========================================================================
+      // UPGRADES (TATI, IA & DRONES, ESTAÇÕES TECH)
+      // ==========================================================================
+      getUpgradeCost(key, lvl) {
+        const baseMap = {
+          playerSpeed: 75, playerCap: 90, playerHarvest: 110,
+          workerCount: 220, workerSpeed: 140, workerCap: 160, workerBatch: 200,
+          droneCount: 340, dronePower: 260,
+          fieldLevel: 180, globalSpeed: 250
+        };
+        const base = baseMap[key] || 150;
+        return Math.round(base * Math.pow(1.48, lvl - 1));
+      }
+
+      buyUpgrade(key) {
+        const maxLvl = (key === 'workerCount') ? 8 : (key === 'droneCount') ? 4 : 30;
+        const curr = this.upgrades[key] || 1;
+        if (curr >= maxLvl) return;
+        const cost = this.getUpgradeCost(key, curr);
+        if (this.money < cost) {
+          this.showToast('Saldo insuficiente para este upgrade Tech!');
+          return;
+        }
+        this.money -= cost;
+        this.upgrades[key] = curr + 1;
+
+        if (key === 'fieldLevel') {
+          this.cornField.upgrade();
+          this.rebuildNavGrid();
+        } else if (key === 'workerCount' || key === 'droneCount') {
+          this.syncWorkersAndDrones();
+        }
+
+        this.sound.playUpgrade();
+        this.checkAchievements();
+        this.hudDirty = true;
+        this.updateUI();
+        this.saveToCache(true);
+      }
+
+      buyOrUpgradeStation(station) {
+        if (!station.unlocked) {
+          const cost = 450;
+          if (this.money < cost) { this.showToast(`Precisa de $${cost} para abrir ${station.name}!`); return; }
+          this.money -= cost;
+          station.unlocked = true;
+          for (let k = 0; k < station.inputs.length; k++) station.inStock[station.inputs[k]] = 20;
+          station.outCount = 12;
+          this.evacuateArea(station.solidRect);
+          this.rebuildNavGrid();
+        } else {
+          const cost = Math.round(280 * Math.pow(1.52, station.level - 1));
+          if (this.money < cost) { this.showToast(`Precisa de $${cost} para evoluir ${station.name}!`); return; }
+          this.money -= cost;
+          station.upgrade();
+        }
+        this.sound.playUpgrade();
+        this.hudDirty = true;
+        this.updateUI();
+        this.saveToCache(true);
+      }
+
+      // ==========================================================================
+      // CACHE ULTRA-LEVE (< 2 KB) & CONQUISTAS PERMANENTES
+      // ==========================================================================
+      saveAchievements() {
+        try {
+          localStorage.setItem(STORAGE_KEY_ACH, JSON.stringify(this.achievements));
+        } catch (e) {}
+      }
+
+      loadAchievements() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_ACH);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          for (const k in this.achievements) {
+            if (parsed[k]) this.achievements[k] = true;
+          }
+        } catch (e) {}
+      }
+
+      saveToCache(silent = false) {
+        try {
+          this.saveAchievements();
+          const payload = {
+            v: 42,
+            t: Date.now(),
+            m: Math.floor(this.money),
+            te: Math.floor(this.totalEarned),
+            p: this.phase,
+            u: [
+              this.upgrades.playerSpeed, this.upgrades.playerCap, this.upgrades.playerHarvest,
+              this.upgrades.workerCount, this.upgrades.workerSpeed, this.upgrades.workerCap, this.upgrades.workerBatch,
+              this.upgrades.droneCount, this.upgrades.dronePower, this.upgrades.fieldLevel, this.upgrades.globalSpeed
+            ],
+            b: {
+              minX: this.bounds.minX, maxX: this.bounds.maxX,
+              minY: this.bounds.minY, maxY: this.bounds.maxY
+            },
+            exp: this.expansions.map(e => e.unlocked ? 1 : 0),
+            st: this.stations.map(s => [s.unlocked ? 1 : 0, s.level, s.outCount]),
+            bag: this.player.bag.toCompactArray()
+          };
+          const str = JSON.stringify(payload);
+          localStorage.setItem(STORAGE_KEY_MAIN, str);
+          if (!silent) this.showToast(`💾 Salvo no cache (${(str.length / 1024).toFixed(2)} KB)!`);
+        } catch (e) {
+          if (!silent) this.showToast('⚠️ Cache indisponível neste navegador.');
+        }
+      }
+
+      loadFromCache() {
+        this.loadAchievements();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_MAIN);
+          if (!raw) return;
+          const d = JSON.parse(raw);
+          if (!d || d.v !== 42) return;
+
+          this.money = Math.max(0, Number(d.m) || 120);
+          this.totalEarned = Math.max(0, Number(d.te) || 0);
+          this.phase = Math.max(1, Number(d.p) || 1);
+          this.synergyMult = 1 + (this.phase - 1) * 0.04;
+
+          if (Array.isArray(d.u) && d.u.length >= 11) {
+            this.upgrades.playerSpeed = d.u[0] || 1;
+            this.upgrades.playerCap = d.u[1] || 1;
+            this.upgrades.playerHarvest = d.u[2] || 1;
+            this.upgrades.workerCount = d.u[3] || 2;
+            this.upgrades.workerSpeed = d.u[4] || 1;
+            this.upgrades.workerCap = d.u[5] || 1;
+            this.upgrades.workerBatch = d.u[6] || 1;
+            this.upgrades.droneCount = d.u[7] || 1;
+            this.upgrades.dronePower = d.u[8] || 1;
+            this.upgrades.fieldLevel = d.u[9] || 1;
+            this.upgrades.globalSpeed = d.u[10] || 1;
+          }
+
+          if (d.b) {
+            this.bounds.minX = d.b.minX ?? this.bounds.minX;
+            this.bounds.maxX = d.b.maxX ?? this.bounds.maxX;
+            this.bounds.minY = d.b.minY ?? this.bounds.minY;
+            this.bounds.maxY = d.b.maxY ?? this.bounds.maxY;
+          }
+
+          if (Array.isArray(d.exp)) {
+            for (let i = 0; i < this.expansions.length && i < d.exp.length; i++) {
+              this.expansions[i].unlocked = !!d.exp[i];
+            }
+          }
+
+          if (Array.isArray(d.st)) {
+            for (let i = 0; i < this.stations.length && i < d.st.length; i++) {
+              const sInfo = d.st[i];
+              const st = this.stations[i];
+              st.unlocked = !!sInfo[0];
+              st.level = Math.max(1, Number(sInfo[1]) || 1);
+              st.outCount = Math.max(0, Number(sInfo[2]) || 0);
+              if (st.unlocked) {
+                for (let k = 0; k < st.inputs.length; k++) st.inStock[st.inputs[k]] = 20;
+              }
+            }
+          }
+
+          this.cornField.level = this.upgrades.fieldLevel;
+          this.cornField.cols = Math.min(7, 4 + Math.floor(this.cornField.level / 2));
+          this.cornField.rows = Math.min(8, 5 + Math.floor((this.cornField.level - 1) / 2));
+          this.cornField.rebuildStalks();
+
+          this.player.bag.fromCompactArray(d.bag);
+          this.syncWorkersAndDrones();
+          this.rebuildNavGrid();
+
+          // Ganho offline limitado a no máximo 2 horas para manter economia equilibrada
+          if (d.t) {
+            const elapsedSec = Math.min(7200, Math.max(0, (Date.now() - Number(d.t)) / 1000));
+            if (elapsedSec > 15) {
+              const offlineGain = Math.round(elapsedSec * (1.5 + this.upgrades.workerCount * 1.2 + this.phase * 1.5));
+              this.money += offlineGain;
+              this.totalEarned += offlineGain;
+              setTimeout(() => {
+                this.showToast(`⏱️ Ganho offline da equipe: +$${IsoMath.formatMoney(offlineGain)}!`);
+              }, 700);
+            }
+          }
+        } catch (e) {}
+      }
+
+      resetSaveKeepAchievements() {
+        try { localStorage.removeItem(STORAGE_KEY_MAIN); } catch (e) {}
+        this.money = 120;
+        this.totalEarned = 0;
+        this.phase = 1;
+        this.synergyMult = 1.0;
+        this.bounds = { minX: -12, maxX: 14, minY: -12, maxY: 14 };
+        this.upgrades = {
+          playerSpeed: 1, playerCap: 1, playerHarvest: 1,
+          workerCount: 2, workerSpeed: 1, workerCap: 1, workerBatch: 1,
+          droneCount: 1, dronePower: 1, fieldLevel: 1, globalSpeed: 1
+        };
+        this.player.wx = -1.5; this.player.wy = -1.5;
+        this.player.bag.clear();
+        for (let i = 0; i < this.expansions.length; i++) {
+          this.expansions[i].unlocked = false;
+          this.expansions[i].passProgress = 0;
+        }
+        for (let i = 0; i < this.stations.length; i++) {
+          const st = this.stations[i];
+          st.unlocked = (st.id === 'coop1');
+          st.level = 1;
+          st.outCount = st.unlocked ? 12 : 0;
+          for (let k = 0; k < st.inputs.length; k++) st.inStock[st.inputs[k]] = st.unlocked ? 20 : 0;
+        }
+        this.cornField.cols = 4; this.cornField.rows = 5; this.cornField.level = 1;
+        this.cornField.rebuildStalks();
+        this.syncWorkersAndDrones();
+        this.rebuildNavGrid();
+        this.hudDirty = true;
+        this.updateUI();
+        this.showToast('Fazendinha Tati reiniciada! Conquistas mantidas.');
+      }
+
+      // ==========================================================================
+      // LOOP PRINCIPAL & RENDERIZAÇÃO ISOMÉTRICA 2.5D
+      // ==========================================================================
+      update(dt) {
+        this.time += dt;
+        const speedBoost = (1 + (this.upgrades.globalSpeed - 1) * 0.25) * this.synergyMult;
+
+        // Movimentação da Tati (WASD / Setas ou Arraste na tela)
+        let ix = 0, iy = 0;
+        if (this.keys['ArrowUp'] || this.keys['KeyW']) { ix -= 0.7071; iy -= 0.7071; }
+        if (this.keys['ArrowDown'] || this.keys['KeyS']) { ix += 0.7071; iy += 0.7071; }
+        if (this.keys['ArrowLeft'] || this.keys['KeyA']) { ix -= 0.7071; iy += 0.7071; }
+        if (this.keys['ArrowRight'] || this.keys['KeyD']) { ix += 0.7071; iy -= 0.7071; }
+
+        if (this.pointerActive) {
+          const dx = this.pointerCurrX - this.pointerStartX;
+          const dy = this.pointerCurrY - this.pointerStartY;
+          const len = Math.hypot(dx, dy);
+          if (len > 10) {
+            const nx = dx / len;
+            const ny = dy / len;
+            // Converte vetor de tela isométrica para espaço mundo
+            const wxDir = nx + ny * 1.93;
+            const wyDir = ny * 1.93 - nx;
+            const wLen = Math.hypot(wxDir, wyDir) || 1;
+            const factor = Math.min(1, len / 65);
+            ix = (wxDir / wLen) * factor;
+            iy = (wyDir / wLen) * factor;
+          }
+        }
+
+        const pSpeed = this.player.getSpeed(this.upgrades.playerSpeed, this.synergyMult);
+        this.player.vx = ix * pSpeed;
+        this.player.vy = iy * pSpeed;
+
+        let nextX = IsoMath.clamp(this.player.wx + this.player.vx * dt, this.bounds.minX + 0.5, this.bounds.maxX - 0.5);
+        let nextY = IsoMath.clamp(this.player.wy + this.player.vy * dt, this.bounds.minY + 0.5, this.bounds.maxY - 0.5);
+
+        // Colisão deslizante contra estações e caminhão
+        const colliders = [this.truck.solidRect];
+        for (let i = 0; i < this.stations.length; i++) {
+          if (this.stations[i].unlocked) colliders.push(this.stations[i].solidRect);
+        }
+        const padR = 0.35;
+        for (let c = 0; c < colliders.length; c++) {
+          const r = colliders[c];
+          if (nextX > r.x1 - padR && nextX < r.x2 + padR && this.player.wy > r.y1 - padR && this.player.wy < r.y2 + padR) {
+            nextX = this.player.wx;
+          }
+          if (this.player.wx > r.x1 - padR && this.player.wx < r.x2 + padR && nextY > r.y1 - padR && nextY < r.y2 + padR) {
+            nextY = this.player.wy;
+          }
+        }
+
+        this.player.wx = nextX;
+        this.player.wy = nextY;
+
+        if (Math.hypot(this.player.vx, this.player.vy) > 0.25) {
+          this.player.walkCycle += dt * (pSpeed * 2.2);
+          if (Math.abs(this.player.vx - this.player.vy) > 0.1) {
+            this.player.facing = (this.player.vx - this.player.vy) >= 0 ? 1 : -1;
+          }
+        }
+
+        this.handleWorldInteractions(dt);
+
+        // Atualiza campo, estações, caminhão, ajudantes IA e drones
+        this.cornField.update(dt, speedBoost);
+        for (let i = 0; i < this.stations.length; i++) this.stations[i].update(dt, speedBoost);
+        this.truck.update(dt);
+        for (let i = 0; i < this.workers.length; i++) this.workers[i].updateAI(dt, this);
+        for (let i = 0; i < this.drones.length; i++) this.drones[i].update(dt, this);
+
+        // Atualiza Pools com lifetime estrito
+        this.particlePool.update(dt);
+        this.flyingPool.update(dt);
+        this.textPool.update(dt);
+
+        // Câmera suave seguindo a Tati
+        const targetScreen = IsoMath.worldToScreenOut(this.player.wx, this.player.wy, IsoMath._tmp);
+        this.camX = IsoMath.lerp(this.camX, targetScreen.x, Math.min(1, dt * 7.5));
+        this.camY = IsoMath.lerp(this.camY, targetScreen.y, Math.min(1, dt * 7.5));
+
+        this.uiSyncTimer += dt;
+        if (this.hudDirty && this.uiSyncTimer >= 0.08) {
+          this.uiSyncTimer = 0;
+          this.hudDirty = false;
+          this.updateUI();
+        }
+
+        this.autoSaveTimer += dt;
+        if (this.autoSaveTimer >= 25) {
+          this.autoSaveTimer = 0;
+          this.saveToCache(true);
+        }
+      }
+
+      draw() {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.scale(this.dpr, this.dpr);
+
+        // Fundo gramado Agri-Tech
+        ctx.fillStyle = '#1b4d2e';
+        ctx.fillRect(0, 0, this.width, this.height);
+
+        ctx.translate(this.width * 0.5, this.height * 0.54);
+        ctx.scale(this.zoom, this.zoom);
+        ctx.translate(-this.camX, -this.camY);
+
+        // Área jogável isométrica
+        const bw = this.bounds.maxX - this.bounds.minX;
+        const bh = this.bounds.maxY - this.bounds.minY;
+        IsoRenderer.drawIsoTile(ctx, this.bounds.minX, this.bounds.minY, bw, bh, '#2d6a3e', '#38bdf8', 3);
+
+        // Grade sutil de fazenda
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+        ctx.lineWidth = 1;
+        for (let x = this.bounds.minX; x <= this.bounds.maxX; x += 2) {
+          const a = IsoMath.worldToScreenOut(x, this.bounds.minY, IsoMath._tmp);
+          const ax = a.x, ay = a.y;
+          const b = IsoMath.worldToScreenOut(x, this.bounds.maxY, IsoMath._tmp);
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+        for (let y = this.bounds.minY; y <= this.bounds.maxY; y += 2) {
+          const a = IsoMath.worldToScreenOut(this.bounds.minX, y, IsoMath._tmp);
+          const ax = a.x, ay = a.y;
+          const b = IsoMath.worldToScreenOut(this.bounds.maxX, y, IsoMath._tmp);
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+
+        // Chão do milharal + zonas interativas
+        this.cornField.drawGround(ctx);
+        for (let i = 0; i < this.stations.length; i++) this.stations[i].drawGroundZones(ctx, this.time);
+        this.truck.drawGroundZone(ctx, this.time);
+        for (let i = 0; i < this.expansions.length; i++) {
+          this.expansions[i].draw(ctx, this.time, this.padLocked, this.money);
+        }
+
+        // Z-Sort via RenderQueue pré-alocada (Zero alocação de objetos!)
+        const q = this.renderQueue;
+        q.reset();
+
+        for (let i = 0; i < this.cornField.stalks.length; i++) {
+          const st = this.cornField.stalks[i];
+          q.push(st.wx + st.wy, 1, st);
+        }
+        for (let i = 0; i < this.stations.length; i++) {
+          const s = this.stations[i];
+          if (s.unlocked) q.push(s.wx + s.w * 0.5 + (s.wy + s.d * 0.5), 2, s);
+        }
+        q.push(this.truck.wx + 1.35 + (this.truck.wy + 0.9), 3, this.truck);
+        for (let i = 0; i < this.workers.length; i++) {
+          const w = this.workers[i];
+          q.push(w.wx + w.wy, 4, w);
+        }
+        q.push(this.player.wx + this.player.wy, 5, this.player);
+
+        q.sort();
+
+        for (let i = 0; i < q.count; i++) {
+          const slot = q.slots[i];
+          if (slot.kind === 1) slot.ref.draw(ctx, this.time);
+          else if (slot.kind === 2) slot.ref.drawBuilding(ctx, this.time);
+          else if (slot.kind === 3) slot.ref.drawTruck(ctx);
+          else if (slot.kind === 4) slot.ref.draw(ctx, this.time);
+          else if (slot.kind === 5) slot.ref.draw(ctx, this.time);
+        }
+
+        // Drones voam por cima de tudo
+        for (let i = 0; i < this.drones.length; i++) this.drones[i].draw(ctx, this.time);
+
+        this.flyingPool.draw(ctx);
+        this.particlePool.draw(ctx);
+        this.textPool.draw(ctx);
+
+        ctx.restore();
+      }
+
+      loop(now) {
+        const rawDt = (now - this.lastFrameTime) / 1000;
+        this.lastFrameTime = now;
+        const dt = Math.min(0.05, Math.max(0.001, rawDt));
+
+        this.update(dt);
+        this.draw();
+
+        requestAnimationFrame((t) => this.loop(t));
+      }
+
+      // ==========================================================================
+      // UI, MODAIS, TOASTS & EVENTOS
+      // ==========================================================================
+      updateUI() {
+        const pCap = this.player.getMaxCap(this.upgrades.playerCap, this.synergyMult);
+        document.getElementById('phaseBadge').textContent = `FASE ${this.phase}`;
+        document.getElementById('moneyText').textContent = IsoMath.formatMoney(this.money);
+        document.getElementById('panelMoneyText').textContent = `$${IsoMath.formatMoney(this.money)}`;
+        document.getElementById('bagText').textContent = `${this.player.bag.total}/${pCap}`;
+
+        const parts = [];
+        for (let i = 0; i < ITEM_KEYS.length; i++) {
+          const k = ITEM_KEYS[i];
+          if (this.player.bag.counts[k] > 0) parts.push(`${ITEM_ICONS[k]}${this.player.bag.counts[k]}`);
+        }
+        const bdEl = document.getElementById('bagBreakdown');
+        if (parts.length > 0) {
+          bdEl.textContent = parts.slice(0, 3).join(' ');
+          bdEl.classList.add('visible');
+        } else {
+          bdEl.classList.remove('visible');
+        }
+
+        // Barra de objetivo por fase
+        const targetMoney = Math.round(90 * Math.pow(1.65, this.phase - 1));
+        const pct = IsoMath.clamp((this.totalEarned / targetMoney) * 100, 0, 100);
+        document.getElementById('objectiveFill').style.width = `${pct}%`;
+        document.getElementById('objectiveProgressText').textContent =
+          `$${IsoMath.formatMoney(this.totalEarned)} / $${IsoMath.formatMoney(targetMoney)}`;
+
+        const unlockedCount = this.stations.filter(s => s.unlocked).length;
+        document.getElementById('objectiveLabel').textContent =
+          `🌽 Colha e abasteça (${unlockedCount}/${this.stations.length} estações • ${this.workers.length} IA + ${this.drones.length} Drones)`;
+
+        // Badge de upgrades disponíveis
+        const upgKeys = Object.keys(this.upgrades);
+        let availCount = 0;
+        for (let i = 0; i < upgKeys.length; i++) {
+          const k = upgKeys[i];
+          if (this.money >= this.getUpgradeCost(k, this.upgrades[k])) availCount++;
+        }
+        const upgBadge = document.getElementById('upgradeBadge');
+        if (availCount > 0) { upgBadge.textContent = availCount; upgBadge.classList.add('show'); }
+        else upgBadge.classList.remove('show');
+
+        // Badge de conquistas
+        let achCount = 0;
+        for (const k in this.achievements) if (this.achievements[k]) achCount++;
+        const achBadge = document.getElementById('achBadge');
+        if (achCount > 0) { achBadge.textContent = achCount; achBadge.classList.add('show'); }
+        else achBadge.classList.remove('show');
+
+        document.getElementById('achBonusTag').textContent = `+${achCount * 8}% Lucro`;
+
+        if (document.getElementById('upgradesModal').classList.contains('open')) this.renderUpgradesTab();
+        if (document.getElementById('achModal').classList.contains('open')) this.renderAchievementsModal();
+      }
+
+      renderUpgradesTab() {
+        const list = document.getElementById('upgradesList');
+        list.innerHTML = '';
+
+        const synBanner = document.createElement('div');
+        synBanner.className = 'synergy-banner';
+        synBanner.innerHTML = `
+          <span>⚡ <b>Sinergia Fase ${this.phase}:</b> Lote IA ${this.workers[0] ? this.workers[0].getBatchSize(this.upgrades.workerBatch, this.phase) : 10} unid.</span>
+          <span><b>+${Math.round((this.synergyMult - 1) * 100)}%</b> Vel/Cap</span>
+        `;
+        list.appendChild(synBanner);
+
+        const defs = this.activeTab === 'player' ? [
+          { key: 'playerSpeed', icon: '👟', title: 'Botas Turbo da Tati', desc: 'Aumenta velocidade de movimento no mapa.' },
+          { key: 'playerCap', icon: '🎒', title: 'Mochila Expansível Tech', desc: 'Aumenta capacidade máxima da mochila.' },
+          { key: 'playerHarvest', icon: '🌾', title: 'Foice Agri-Tech', desc: 'Colhe mais unidades por pé maduro.' },
+          { key: 'fieldLevel', icon: '🌽', title: 'Plantio Inteligente', desc: 'Expande linhas de milho e acelera o crescimento.' }
+        ] : this.activeTab === 'workers' ? [
+          { key: 'workerCount', icon: '🤖', title: 'Ajudante IA Autônomo', desc: 'Adiciona ajudante que não trava e abastece estações/caminhão.' },
+          { key: 'workerBatch', icon: '📦', title: 'Lote de Descarga Fase 25+', desc: 'Aumenta quantos itens cada IA entrega de uma vez.' },
+          { key: 'workerSpeed', icon: '⚡', title: 'Motor Logístico IA', desc: 'Aumenta velocidade de rota dos ajudantes.' },
+          { key: 'workerCap', icon: '🧳', title: 'Carga da Equipe IA', desc: 'Aumenta mochila dos ajudantes.' },
+          { key: 'droneCount', icon: '🛸', title: 'Drone Aéreo Agri-Tech', desc: 'Voa por cima de obstáculos apoiando a fazenda.' },
+          { key: 'dronePower', icon: '🔋', title: 'Bateria & Laser dos Drones', desc: 'Acelera ciclos de apoio aéreo.' }
+        ] : null;
+
+        if (defs) {
+          for (const d of defs) {
+            const lvl = this.upgrades[d.key];
+            const maxLvl = (d.key === 'workerCount') ? 8 : (d.key === 'droneCount') ? 4 : 30;
+            const isMax = lvl >= maxLvl;
+            const cost = this.getUpgradeCost(d.key, lvl);
+            const canBuy = !isMax && this.money >= cost;
+
+            const card = document.createElement('div');
+            card.className = 'upgrade-card';
+            card.innerHTML = `
+              <div class="card-left">
+                <div class="card-icon">${d.icon}</div>
+                <div class="card-info">
+                  <div class="card-title">${d.title} <span class="card-lvl">Nv.${lvl}</span></div>
+                  <div class="card-desc">${d.desc}</div>
+                </div>
+              </div>
+              <button class="btn-buy ${isMax ? 'maxed' : (canBuy ? 'can-buy' : 'cant-buy')}">
+                ${isMax ? 'MÁX' : `$${IsoMath.formatMoney(cost)}`}
+              </button>
+            `;
+            const btn = card.querySelector('button');
+            if (!isMax) btn.addEventListener('click', () => this.buyUpgrade(d.key));
+            list.appendChild(card);
+          }
+        } else {
+          for (const st of this.stations) {
+            const isOpen = st.unlocked;
+            const cost = isOpen ? Math.round(280 * Math.pow(1.52, st.level - 1)) : 450;
+            const canBuy = this.money >= cost;
+            const reqText = st.inputs.length ? st.inputs.map(k => ITEM_ICONS[k]).join('+') : 'Auto';
+
+            const card = document.createElement('div');
+            card.className = 'upgrade-card';
+            card.innerHTML = `
+              <div class="card-left">
+                <div class="card-icon">${st.icon}</div>
+                <div class="card-info">
+                  <div class="card-title">${st.name} <span class="card-lvl">${isOpen ? `Nv.${st.level}` : 'Fechada'}</span></div>
+                  <div class="card-desc">${reqText} ➜ ${ITEM_ICONS[st.outputType]} • Estoque Máx: ${st.maxOut}</div>
+                </div>
+              </div>
+              <button class="btn-buy ${canBuy ? 'can-buy' : 'cant-buy'}">
+                ${isOpen ? `Up $${IsoMath.formatMoney(cost)}` : `Abrir $${IsoMath.formatMoney(cost)}`}
+              </button>
+            `;
+            card.querySelector('button').addEventListener('click', () => this.buyOrUpgradeStation(st));
+            list.appendChild(card);
+          }
+        }
+      }
+
+      renderAchievementsModal() {
+        const list = document.getElementById('achList');
+        list.innerHTML = '';
+        const items = [
+          { key: 'firstHarvest', icon: '🌱', title: 'Primeira Colheita Tech', desc: 'Acumule $50 em vendas (+8% lucro).' },
+          { key: 'phase10', icon: '🚀', title: 'Fazendeira Nível 10', desc: 'Alcance a Fase 10 (+8% lucro).' },
+          { key: 'phase25', icon: '⚡', title: 'Mestre da Fase 25+', desc: 'Alcance a Fase 25 (+8% lucro).' },
+          { key: 'megaFleet', icon: '🤖', title: 'Esquadrão IA Ativo', desc: 'Tenha 5 ou mais ajudantes IA (+8% lucro).' },
+          { key: 'techMaster', icon: '🛸', title: 'Engenheira Agri-Tech', desc: 'Evolua os Drones para Nv.4 (+8% lucro).' },
+          { key: 'millionaire', icon: '💎', title: 'Império Tati $1M', desc: 'Fature $1M no total (+8% lucro).' }
+        ];
+
+        for (const it of items) {
+          const done = !!this.achievements[it.key];
+          const card = document.createElement('div');
+          card.className = `upgrade-card ${done ? 'unlocked-ach' : 'locked'}`;
+          card.innerHTML = `
+            <div class="card-left">
+              <div class="card-icon">${it.icon}</div>
+              <div class="card-info">
+                <div class="card-title">${it.title} <span class="card-lvl">${done ? 'CONQUISTADA' : 'BLOQUEADA'}</span></div>
+                <div class="card-desc">${it.desc}</div>
+              </div>
+            </div>
+            <button class="btn-buy ${done ? 'maxed' : 'cant-buy'}">${done ? '+8%' : '---'}</button>
+          `;
+          list.appendChild(card);
+        }
+      }
+
+      showPhaseBanner(title, sub) {
+        const banner = document.getElementById('phaseBanner');
+        document.getElementById('bannerTitle').textContent = title;
+        document.getElementById('bannerSub').textContent = sub;
+        banner.classList.add('show');
+        clearTimeout(this.bannerTimeout);
+        this.bannerTimeout = setTimeout(() => banner.classList.remove('show'), 2800);
+      }
+
+      showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(this.toastTimeout);
+        this.toastTimeout = setTimeout(() => toast.classList.remove('show'), 2500);
+      }
+
+      resize() {
+        this.width = window.innerWidth;
+        this.height = window.innerHeight;
+        this.canvas.width = Math.round(this.width * this.dpr);
+        this.canvas.height = Math.round(this.height * this.dpr);
+      }
+
+      bindEvents() {
+        window.addEventListener('resize', () => this.resize());
+        window.addEventListener('keydown', (e) => { this.keys[e.code] = true; });
+        window.addEventListener('keyup', (e) => { this.keys[e.code] = false; });
+
+        this.canvas.addEventListener('pointerdown', (e) => {
+          this.sound.init();
+          this.pointerActive = true;
+          this.pointerStartX = e.clientX;
+          this.pointerStartY = e.clientY;
+          this.pointerCurrX = e.clientX;
+          this.pointerCurrY = e.clientY;
+          const hint = document.getElementById('controlsHint');
+          if (hint) hint.style.opacity = '0';
+        });
+
+        this.canvas.addEventListener('pointermove', (e) => {
+          if (!this.pointerActive) return;
+          this.pointerCurrX = e.clientX;
+          this.pointerCurrY = e.clientY;
+        });
+
+        const endPointer = () => { this.pointerActive = false; };
+        this.canvas.addEventListener('pointerup', endPointer);
+        this.canvas.addEventListener('pointercancel', endPointer);
+
+        // Botões do HUD
+        document.getElementById('openUpgradesBtn').addEventListener('click', () => {
+          this.renderUpgradesTab();
+          document.getElementById('upgradesModal').classList.add('open');
+        });
+        document.getElementById('closeUpgradesBtn').addEventListener('click', () => {
+          document.getElementById('upgradesModal').classList.remove('open');
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.activeTab = btn.dataset.tab;
+            this.renderUpgradesTab();
+          });
+        });
+
+        document.getElementById('openAchBtn').addEventListener('click', () => {
+          this.renderAchievementsModal();
+          document.getElementById('achModal').classList.add('open');
+        });
+        document.getElementById('closeAchBtn').addEventListener('click', () => {
+          document.getElementById('achModal').classList.remove('open');
+        });
+
+        document.getElementById('zoomBtn').addEventListener('click', () => {
+          this.zoomIndex = (this.zoomIndex + 1) % this.zoomLevels.length;
+          this.zoom = this.zoomLevels[this.zoomIndex];
+          this.showToast(`🔍 Zoom: ${Math.round(this.zoom * 100)}%`);
+        });
+
+        const padBtn = document.getElementById('padLockBtn');
+        padBtn.addEventListener('click', () => {
+          this.padLocked = !this.padLocked;
+          padBtn.classList.toggle('pad-locked', this.padLocked);
+          this.showToast(
+            this.padLocked
+              ? '🛡️ Trava de Pads ATIVADA (evita expansão acidental ao passar)'
+              : '🔓 Trava de Pads LIBERADA (passe por cima das áreas para expandir!)'
+          );
+        });
+        padBtn.classList.add('pad-locked');
+
+        document.getElementById('discardBtn').addEventListener('click', () => {
+          const cleared = this.player.bag.clear();
+          if (cleared > 0) {
+            this.sound.playDrop();
+            this.hudDirty = true;
+            this.showToast(`🗑️ ${cleared} itens descartados da mochila.`);
+          }
+        });
+
+        document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+          const muted = this.sound.toggleMute();
+          e.currentTarget.textContent = muted ? '🔇' : '🔊';
+          this.showToast(muted ? 'Som desativado' : 'Som ativado');
+        });
+
+        document.getElementById('saveMenuBtn').addEventListener('click', () => {
+          document.getElementById('saveModal').classList.add('open');
+        });
+        document.getElementById('closeSaveModalBtn').addEventListener('click', () => {
+          document.getElementById('saveModal').classList.remove('open');
+        });
+        document.getElementById('forceSaveBtn').addEventListener('click', () => {
+          this.saveToCache(false);
+          document.getElementById('saveModal').classList.remove('open');
+        });
+        document.getElementById('confirmResetBtn').addEventListener('click', () => {
+          this.resetSaveKeepAchievements();
+          document.getElementById('saveModal').classList.remove('open');
+        });
+
+        window.addEventListener('beforeunload', () => this.saveToCache(true));
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      window.fazendinhaTati = new FazendinhaTatiGame();
+    });
+  </script>
+</body>
+</html>
